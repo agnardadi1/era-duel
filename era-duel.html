@@ -182,16 +182,24 @@ h1,h2,h3,h4{font-weight:800}
 .gamecard.l{border-color:var(--lose)}
 .gamecard .res{font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:1px}
 /* ===== PLAYOFFS ===== */
-.bracket{display:flex;gap:32px;align-items:flex-start;margin-bottom:24px;flex-wrap:wrap}
-.bracket-round{flex:1;min-width:200px}
-.bracket-round-title{font-size:.7rem;text-transform:uppercase;letter-spacing:2px;color:var(--red);margin-bottom:12px;border-left:3px solid var(--red);padding-left:8px}
-.bracket-game{background:var(--s1);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:12px}
-.bracket-team{display:flex;justify-content:space-between;align-items:center;padding:7px 10px;border-radius:8px;font-size:.84rem;font-weight:700;margin-bottom:4px;background:var(--s2);border:1px solid transparent;transition:border-color .15s}
-.bracket-team.winner{border-color:var(--win);background:linear-gradient(90deg,#43d17a18,var(--s2));color:var(--win)}
-.bracket-team.loser{opacity:.45}
-.bracket-team.mine{color:var(--gold)}
-.bracket-team .score{font-size:1.1rem;font-weight:900}
-.bracket-series{font-size:.62rem;color:var(--dim);text-align:center;margin-top:4px}
+.bracket-tree{display:flex;align-items:stretch;overflow-x:auto;padding-bottom:8px}
+.bracket-col-semis{display:flex;flex-direction:column;gap:16px;flex:0 0 248px}
+.bracket-col-conn{flex:0 0 60px;position:relative}
+.bracket-col-conn::before{content:'';position:absolute;left:2px;top:22%;height:56%;width:26px;border-top:2px solid var(--border);border-right:2px solid var(--border);border-bottom:2px solid var(--border);border-radius:0 6px 6px 0}
+.bracket-col-conn::after{content:'';position:absolute;top:50%;left:28px;right:2px;height:0;border-top:2px solid var(--border)}
+.bracket-col-final{flex:0 0 248px;display:flex;flex-direction:column;justify-content:center}
+.bk-round-label{font-size:.68rem;text-transform:uppercase;letter-spacing:2px;color:var(--red);font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.bk-round-label::before{content:'';width:3px;height:12px;background:var(--red);border-radius:2px;flex-shrink:0}
+.bk-matchup{background:var(--s1);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.bk-team{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;background:var(--s2);font-size:.85rem;font-weight:700;border-bottom:1px solid var(--border);gap:8px}
+.bk-team:last-of-type{border-bottom:none}
+.bk-team.winner{color:var(--win);background:linear-gradient(90deg,#43d17a14,var(--s2))}
+.bk-team.loser{opacity:.38}
+.bk-name{display:flex;align-items:center;gap:6px;flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.bk-seed{font-size:.6rem;color:var(--dim);background:var(--s3);padding:1px 5px;border-radius:4px;font-weight:800;flex-shrink:0}
+.bk-score{font-size:1rem;font-weight:900;min-width:20px;text-align:right;flex-shrink:0}
+.bk-series{font-size:.61rem;color:var(--dim);padding:5px 10px;text-align:center;border-top:1px solid var(--border)}
+.bk-mobile-arrow{display:none;text-align:center;color:var(--dim);font-size:1.3rem;padding:6px 0}
 /* ===== AWARDS ===== */
 .awards-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-bottom:24px}
 .award-card{background:var(--s1);border:1px solid var(--border);border-radius:12px;padding:16px;text-align:center}
@@ -268,9 +276,11 @@ h1,h2,h3,h4{font-weight:800}
   .standings th,.standings td{padding:7px 6px;font-size:.74rem}
   .standings th:nth-child(7),.standings td:nth-child(7),
   .standings th:nth-child(8),.standings td:nth-child(8){display:none}
-  .bracket{flex-direction:column;gap:16px}
-  .bracket-round{min-width:unset;width:100%}
-  .bracket-team{font-size:.78rem;padding:6px 8px}
+  .bracket-tree{flex-direction:column}
+  .bracket-col-semis,.bracket-col-final{flex:none;width:100%}
+  .bracket-col-conn{display:none}
+  .bk-mobile-arrow{display:block}
+  .bk-team{font-size:.78rem;padding:7px 10px}
   .awards-row{grid-template-columns:1fr 1fr}
   .award-card{padding:12px}
   .award-card .aw-icon{font-size:1.6rem}
@@ -1240,33 +1250,30 @@ function goPlayoffs(){
 
 function renderBracket(){
   const {s1,s2,fin,seeds}=G._playoffs;
-  function teamLine(t,wins,losses,isWinner){
-    const mine=t.isMe;
-    return `<div class="bracket-team ${isWinner?'winner':'loser'} ${mine?'mine':''}">
-      <span>${mine?'⭐ ':''}${t.name}</span>
-      <span class="score">${wins}</span>
-    </div>`;
-  }
+  function seedOf(t){const i=seeds.indexOf(t);return i>=0?i+1:'';}
+  function bkTeam(t,w,isWinner){
+    return `<div class="bk-team ${isWinner?'winner':'loser'}">
+      <div class="bk-name"><span class="bk-seed">${seedOf(t)}</span>${t.isMe?'⭐ ':''}${t.name}</div>
+      <span class="bk-score">${w}</span>
+    </div>`;}
+  function matchup(tA,wA,tB,wB,label){
+    const winA=wA>wB;
+    return `<div class="bk-matchup">
+      ${bkTeam(tA,wA,winA)}${bkTeam(tB,wB,!winA)}
+      <div class="bk-series">${label}</div>
+    </div>`;}
   document.getElementById('bracketView').innerHTML=`
-    <div class="bracket-round">
-      <div class="bracket-round-title">Semifinals</div>
-      <div class="bracket-game">
-        ${teamLine(seeds[0],s1.wA,s1.wB,s1.winner===seeds[0])}
-        ${teamLine(seeds[3],s1.wB,s1.wA,s1.winner===seeds[3])}
-        <div class="bracket-series">Best of 3 · ${s1.winner.name} wins ${Math.max(s1.wA,s1.wB)}-${Math.min(s1.wA,s1.wB)}</div>
+    <div class="bracket-tree">
+      <div class="bracket-col-semis">
+        <div class="bk-round-label">Semifinals</div>
+        ${matchup(seeds[0],s1.wA,seeds[3],s1.wB,`Best of 3 · ${s1.winner.name} wins ${Math.max(s1.wA,s1.wB)}-${Math.min(s1.wA,s1.wB)}`)}
+        ${matchup(seeds[1],s2.wA,seeds[2],s2.wB,`Best of 3 · ${s2.winner.name} wins ${Math.max(s2.wA,s2.wB)}-${Math.min(s2.wA,s2.wB)}`)}
       </div>
-      <div class="bracket-game">
-        ${teamLine(seeds[1],s2.wA,s2.wB,s2.winner===seeds[1])}
-        ${teamLine(seeds[2],s2.wB,s2.wA,s2.winner===seeds[2])}
-        <div class="bracket-series">Best of 3 · ${s2.winner.name} wins ${Math.max(s2.wA,s2.wB)}-${Math.min(s2.wA,s2.wB)}</div>
-      </div>
-    </div>
-    <div class="bracket-round">
-      <div class="bracket-round-title">🏆 Championship</div>
-      <div class="bracket-game">
-        ${teamLine(s1.winner,fin.wA,fin.wB,fin.winner===s1.winner)}
-        ${teamLine(s2.winner,fin.wB,fin.wA,fin.winner===s2.winner)}
-        <div class="bracket-series">Best of 5 · ${fin.winner.name} wins ${Math.max(fin.wA,fin.wB)}-${Math.min(fin.wA,fin.wB)}</div>
+      <div class="bracket-col-conn"></div>
+      <div class="bracket-col-final">
+        <div class="bk-round-label">🏆 Championship</div>
+        <div class="bk-mobile-arrow">↓</div>
+        ${matchup(s1.winner,fin.wA,s2.winner,fin.wB,`Best of 5 · ${fin.winner.name} wins ${Math.max(fin.wA,fin.wB)}-${Math.min(fin.wA,fin.wB)}`)}
       </div>
     </div>`;
   G._champion=fin.winner;
