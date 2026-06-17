@@ -90,7 +90,7 @@ h1,h2,h3,h4{font-weight:800}
   /* draft sidebar hidden below pool on mobile — panel-title keeps context */
   .panel{padding:12px}
   /* lineup */
-  .lrow{grid-template-columns:38px 1fr auto;gap:8px;padding:9px 10px}
+  .lrow{grid-template-columns:38px 1fr auto 28px;gap:8px;padding:9px 10px}
   .lrow .mins{min-width:42px;font-size:.9rem}
   .lrow .pinfo .nm{font-size:.82rem}
   .lrow .pinfo .mt{font-size:.62rem}
@@ -109,10 +109,13 @@ h1,h2,h3,h4{font-weight:800}
   .grade-card{padding:14px}
   .grade-card .gc-grade{font-size:2.4rem}
   /* trade */
-  .trade-offer{grid-template-columns:1fr;gap:10px}
-  .trade-arrow{transform:rotate(90deg)}
-  .trade-actions{flex-direction:column;align-items:center}
-  .trade-actions .btn{width:100%;max-width:280px}
+  .trade-offer{grid-template-columns:1fr;gap:10px;padding:14px}
+  .trade-arrow{transform:rotate(90deg);font-size:1.6rem;margin:0 auto}
+  .trade-actions{flex-direction:column;align-items:stretch;gap:8px}
+  .trade-actions .btn{width:100%;text-align:center;box-sizing:border-box}
+  .trade-player{padding:12px}
+  .trade-player .tp-name{font-size:.92rem}
+  .trade-player .tp-stats{font-size:.72rem}
   /* standings */
   .standings th,.standings td{padding:7px 6px;font-size:.74rem}
   /* hide less critical columns on mobile */
@@ -223,7 +226,9 @@ h1,h2,h3,h4{font-weight:800}
 .lr-group{margin-bottom:16px}
 .lr-label{font-size:.72rem;text-transform:uppercase;letter-spacing:2px;color:var(--dim);margin-bottom:8px;display:flex;align-items:center;gap:8px}
 .lr-label::before{content:'';display:inline-block;width:3px;height:12px;background:var(--red);border-radius:2px}
-.lrow{display:grid;grid-template-columns:46px 1fr auto auto;gap:14px;align-items:center;padding:11px 14px;border-radius:10px;background:var(--s2);border:1px solid var(--border);margin-bottom:6px;cursor:grab;user-select:none;transition:border-color .1s,transform .1s,opacity .1s}
+.lrow{display:grid;grid-template-columns:46px 1fr auto auto 28px;gap:14px;align-items:center;padding:11px 14px;border-radius:10px;background:var(--s2);border:1px solid var(--border);margin-bottom:6px;cursor:default;user-select:none;transition:border-color .1s,transform .1s,opacity .1s}
+.drag-handle{color:var(--dim);font-size:1.3rem;cursor:grab;padding:2px 4px;line-height:1;opacity:.55;touch-action:none;justify-self:center}
+.drag-handle:active{cursor:grabbing;opacity:1}
 .lrow.drag-over{border-color:var(--gold);box-shadow:0 0 0 2px #f5c51833;transform:scale(1.01)}
 .lrow.dragging{opacity:.3;cursor:grabbing}
 .lrow.starter{border-color:#1d428a66;background:linear-gradient(90deg,#1d428a18,var(--s2))}
@@ -875,10 +880,14 @@ function showTrade(){
   // find AI team whose best player beats our weakest starter
   const myStarters=me.lineup.starters.map(i=>me.roster[i]).sort((a,b)=>pStr(a)-pStr(b));
   const myWeakest=myStarters[0];
+  const targetStr=pStr(myWeakest);
   let best=null, bestTeam=null;
   G.teams.filter(t=>!t.isMe).forEach(t=>{
-    const candidate=[...t.roster].sort((a,b)=>pStr(b)-pStr(a))[1]; // their 2nd-best
-    if(candidate && (!best||pStr(candidate)>pStr(best))){best=candidate;bestTeam=t;}
+    // Only offer a player within 85–120% of myWeakest's strength (fair trade range)
+    const candidates=t.roster.filter(p=>{const r=pStr(p)/targetStr;return r>=0.85&&r<=1.20;});
+    if(!candidates.length) return;
+    const candidate=candidates.sort((a,b)=>pStr(b)-pStr(a))[0];
+    if(!best||pStr(candidate)>pStr(best)){best=candidate;bestTeam=t;}
   });
   if(!best||!bestTeam){
     document.getElementById('tradeContent').innerHTML=`<div style="text-align:center;color:var(--dim);padding:30px">No trade offers this time. AI GMs are holding tight.</div>`;
@@ -980,8 +989,12 @@ function teamOff(team){return Math.round(clamp((team.attrs||teamAttrs(team)).off
 function teamDef(team){return Math.round(clamp((team.attrs||teamAttrs(team)).defN,1,99));}
 function teamPly(team){return Math.round(clamp((team.attrs||teamAttrs(team)).plyN,1,99));}
 
-let _dragSlot=null;
-function onDragStart(e,slot){_dragSlot=slot;e.currentTarget.classList.add('dragging');e.dataTransfer.effectAllowed='move';}
+let _dragSlot=null, _handleDown=false;
+function onHandleMousedown(e){_handleDown=true;}
+function onDragStart(e,slot){
+  if(!_handleDown){e.preventDefault();return;}
+  _dragSlot=slot;e.currentTarget.classList.add('dragging');e.dataTransfer.effectAllowed='move';
+}
 function onDragOver(e,slot){e.preventDefault();if(_dragSlot===slot)return;e.currentTarget.classList.add('drag-over');}
 function onDragLeave(e){e.currentTarget.classList.remove('drag-over');}
 function showLineupErr(msg){const el=document.getElementById('lineupErr');el.textContent=msg;el.style.display='block';clearTimeout(el._t);el._t=setTimeout(()=>el.style.display='none',3000);}
@@ -997,15 +1010,17 @@ function onDrop(e,slot){
   if(errs.length){showLineupErr(errs[0]);_dragSlot=null;return;}
   [o[_dragSlot],o[slot]]=[o[slot],o[_dragSlot]];_dragSlot=null;applyMyLineup();renderLineupReview();
 }
-function onDragEnd(){document.querySelectorAll('.lrow.dragging,.lrow.drag-over').forEach(el=>el.classList.remove('dragging','drag-over'));_dragSlot=null;}
+function onDragEnd(){document.querySelectorAll('.lrow.dragging,.lrow.drag-over').forEach(el=>el.classList.remove('dragging','drag-over'));_dragSlot=null;_handleDown=false;}
 
 /* ===== TOUCH DRAG (mobile rotation) ===== */
 let _touchSlot=null, _touchTargetRow=null;
 function _onTouchStart(e){
+  if(!e.target.closest('.drag-handle')) return;
   _touchSlot=parseInt(this.dataset.slot);
   this.classList.add('dragging');
 }
 function _onTouchMove(e){
+  if(_touchSlot===null) return;
   e.preventDefault();
   const t=e.touches[0];
   this.style.pointerEvents='none';
@@ -1051,6 +1066,7 @@ function lrowEditable(team,ri,slotLabel,isStarter,slot){
       <div class="mt">${p.era} · ${p.pts} pts / ${p.reb} reb / ${p.ast} ast</div></div>
     ${attrTriple(p)}
     <div class="mins">${m}<small>MIN</small></div>
+    <div class="drag-handle" onmousedown="onHandleMousedown(event)">⠿</div>
   </div>`;
 }
 function applyMyLineup(){
