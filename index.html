@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ERA DUEL — All-Time Draft GM</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#040e1a;--s1:#081525;--s2:#0c1d30;--s3:#112438;--border:#1a2e44;
+  --text:#e8f0fa;--dim:#5a7a9e;--gold:#f5c518;--orange:#ff6b35;
+  --win:#43d17a;--lose:#ff4455;--red:#c8102e;--blue:#1d428a;
+}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.hidden{display:none!important}
+.wrap{max-width:1100px;margin:0 auto;padding:20px}
+h1,h2,h3,h4{font-weight:800}
+/* ===== BUTTONS ===== */
+.btn{border:none;border-radius:10px;cursor:pointer;font-weight:800;letter-spacing:.5px;transition:opacity .15s,transform .1s,box-shadow .15s;color:#fff}
+.btn:hover:not(:disabled){opacity:.88;transform:translateY(-1px);box-shadow:0 4px 16px rgba(0,0,0,.4)}
+.btn:disabled{opacity:.3;cursor:not-allowed}
+.btn-primary{background:var(--red);padding:14px 30px;font-size:1rem;letter-spacing:1px}
+.btn-blue{background:var(--blue);padding:14px 30px;font-size:1rem;letter-spacing:1px}
+.btn-gold{background:linear-gradient(135deg,#f5c518,#d4940a);color:#000;padding:14px 30px;font-size:1rem;font-weight:900}
+.btn-ghost{background:var(--s2);border:1px solid var(--border);padding:10px 18px;font-size:.85rem}
+.btn-sm{padding:7px 14px;font-size:.8rem}
+/* ===== TOPBAR ===== */
+.topbar{display:flex;align-items:center;gap:14px;padding:0 24px;height:52px;background:var(--red);border-bottom:3px solid #9e0822;position:sticky;top:0;z-index:100}
+.topbar .logo{font-size:1.15rem;font-weight:900;letter-spacing:3px;color:#fff;text-transform:uppercase}
+.topbar .logo span{color:var(--gold)}
+.topbar .ball{font-size:1.4rem}
+.topbar .spacer{flex:1}
+.topbar .phase{font-size:.7rem;color:rgba(255,255,255,.75);text-transform:uppercase;letter-spacing:2px;background:rgba(0,0,0,.25);padding:4px 10px;border-radius:20px}
+/* ===== HOME ===== */
+#home{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 20px;background:radial-gradient(ellipse at 50% 0%,#0e2040,var(--bg) 65%)}
+#home .ball{font-size:4.5rem;animation:bounce 2s infinite}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+#home h1{font-size:3.2rem;letter-spacing:4px;color:#fff;margin:8px 0;text-transform:uppercase}
+#home h1 span{color:var(--red)}
+#home .sub{color:var(--dim);font-size:1rem;margin-bottom:28px;text-align:center}
+.settings{background:var(--s1);border:1px solid var(--border);border-radius:16px;padding:26px;width:100%;max-width:620px;box-shadow:0 8px 40px rgba(0,0,0,.5)}
+.settings h3{font-size:.78rem;text-transform:uppercase;letter-spacing:2px;color:var(--red);margin-bottom:18px;border-left:3px solid var(--red);padding-left:8px}
+.set-row{margin-bottom:20px}
+.set-row>label{display:block;font-size:.8rem;color:var(--dim);margin-bottom:8px;font-weight:700;text-transform:uppercase;letter-spacing:.8px}
+.opt-group{display:flex;gap:8px;flex-wrap:wrap}
+.opt{flex:1;min-width:70px;text-align:center;padding:10px 6px;border-radius:9px;border:1.5px solid var(--border);background:var(--s2);cursor:pointer;font-size:.85rem;font-weight:700;transition:all .15s}
+.opt:hover:not(.sel){border-color:#2a4a70}
+.opt.sel{border-color:var(--red);background:linear-gradient(135deg,#c8102e22,#1d428a22);color:#fff}
+.opt small{display:block;font-size:.64rem;color:var(--dim);font-weight:400;margin-top:2px}
+.opt.sel small{color:rgba(255,255,255,.6)}
+.set-note{font-size:.74rem;color:var(--dim);margin-top:6px}
+.set-warn{color:var(--lose)!important}
+.team-name-input{width:100%;padding:10px 14px;border-radius:9px;border:1.5px solid var(--border);background:var(--s2);color:var(--text);font-size:.95rem;font-weight:700;outline:none;transition:border-color .15s}
+.team-name-input:focus{border-color:var(--red)}
+.team-name-input::placeholder{color:var(--dim);font-weight:400}
+.save-btn{font-size:.78rem;color:var(--dim);background:none;border:1px solid var(--border);border-radius:8px;padding:6px 12px;cursor:pointer;margin-top:8px}
+.save-btn:hover{color:var(--text);border-color:#3a5a80}
+/* ===== DRAFT ===== */
+.draft-grid{display:grid;grid-template-columns:1fr 310px;gap:16px}
+@media(max-width:880px){.draft-grid{grid-template-columns:1fr}}
+.panel{background:var(--s1);border:1px solid var(--border);border-radius:14px;padding:18px}
+.panel-title{font-size:.72rem;text-transform:uppercase;letter-spacing:2px;color:var(--red);margin-bottom:12px;border-left:3px solid var(--red);padding-left:8px}
+.draft-status{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.pick-indicator{padding:8px 16px;border-radius:10px;font-weight:800;font-size:.9rem;letter-spacing:.5px}
+.pick-indicator.you{background:var(--red)}
+.pick-indicator.ai{background:var(--s3);color:var(--orange)}
+.round-info{font-size:.8rem;color:var(--dim)}
+.round-info b{color:var(--text)}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.fbtn{padding:5px 11px;border-radius:16px;border:1px solid var(--border);background:var(--s2);color:var(--dim);cursor:pointer;font-size:.74rem;font-weight:700;transition:all .12s}
+.fbtn.active{background:var(--red);color:#fff;border-color:var(--red)}
+.search{flex:1;min-width:120px;padding:6px 12px;border-radius:16px;border:1px solid var(--border);background:var(--s2);color:var(--text);font-size:.8rem;outline:none}
+.search::placeholder{color:var(--dim)}
+.sortsel{padding:5px 10px;border-radius:8px;border:1px solid var(--border);background:var(--s2);color:var(--dim);font-size:.73rem;outline:none;cursor:pointer;font-weight:700}
+.pool{max-height:540px;overflow-y:auto;padding-right:4px}
+.pool::-webkit-scrollbar{width:5px}.pool::-webkit-scrollbar-thumb{background:#1a3050;border-radius:3px}
+.prow{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:9px 12px;border-radius:9px;background:var(--s2);border:1px solid transparent;margin-bottom:4px;cursor:pointer;transition:all .1s}
+.prow:hover{border-color:var(--red);background:var(--s3)}
+.prow.taken{opacity:.28;cursor:not-allowed;pointer-events:none}
+.prow .rk{font-size:.68rem;color:var(--dim);text-align:center;font-weight:700}
+.prow .nm{font-size:.86rem;font-weight:700}
+.prow .meta{font-size:.68rem;color:var(--dim);margin-top:1px}
+.posbadge{display:inline-block;padding:1px 6px;border-radius:4px;font-size:.6rem;font-weight:800;margin-right:4px;letter-spacing:.5px}
+.PG{background:#1d428a}.SG{background:#6a2da8}.SF{background:#0a7ec2}.PF{background:#c8102e}.C{background:#0a7a3c}
+.rolebadge{display:inline-block;padding:1px 6px;border-radius:4px;font-size:.58rem;font-weight:700;letter-spacing:.3px;margin-left:3px}
+.role-sc{background:#c8102e33;color:#ff6b7a;border:1px solid #c8102e44}
+.role-pm{background:#1d428a33;color:#6f9bff;border:1px solid #1d428a44}
+.role-df{background:#0a7a3c33;color:#6fe0a0;border:1px solid #0a7a3c44}
+.role-aa{background:#f5c51822;color:#f5c518;border:1px solid #f5c51844}
+.role-tw{background:#6a2da822;color:#b07aff;border:1px solid #6a2da844}
+.role-rp{background:var(--s3);color:var(--dim);border:1px solid var(--border)}
+/* teams sidebar */
+.teams-side{max-height:560px;overflow-y:auto}
+.teamcard{background:var(--s2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px;transition:border-color .15s}
+.teamcard.mine{border-color:#f5c51866}
+.teamcard.onclock{border-color:var(--red);box-shadow:0 0 0 1px var(--red)}
+.teamcard .tname{font-size:.78rem;font-weight:800;display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px}
+.teamcard .tname .cnt{font-size:.65rem;color:var(--dim);font-weight:600;text-transform:none}
+.teamcard .plist{font-size:.7rem;color:var(--dim);line-height:1.6}
+.draftlog{font-size:.72rem;color:var(--dim);max-height:110px;overflow-y:auto;margin-top:10px;border-top:1px solid var(--border);padding-top:8px}
+.draftlog div{margin-bottom:3px}
+/* ===== ATTRIBUTE CHIPS ===== */
+.attrs{display:flex;gap:4px}
+.at{display:flex;flex-direction:column;align-items:center;min-width:36px;padding:4px 5px;border-radius:6px;background:var(--s3);font-size:.5rem;font-weight:700;letter-spacing:.5px;color:var(--dim);border-bottom:2px solid}
+.at b{font-size:.88rem;font-weight:800;line-height:1.15}
+.at.off{border-color:#c8102e}.at.off b{color:#ff6b7a}
+.at.def{border-color:#1d428a}.at.def b{color:#6f9bff}
+.at.ply{border-color:#43d17a}.at.ply b{color:#6fe0a0}
+.attr-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.74rem;color:var(--dim);margin-bottom:14px}
+.attr-legend span b{font-weight:800}
+.attr-legend .lo{color:#ff6b7a}.attr-legend .ld{color:#6f9bff}.attr-legend .lp{color:#6fe0a0}
+/* ===== POSITION TICKER ===== */
+.pos-ticker{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.pos-ticker .tk{display:flex;align-items:center;gap:5px;background:var(--s2);border:1px solid var(--border);border-radius:18px;padding:4px 11px;font-size:.74rem;font-weight:700}
+.pos-ticker .tk.met{border-color:#43d17a55}
+.pos-ticker .tk.need{border-color:var(--orange);box-shadow:0 0 0 1px #ff6b3544}
+.pos-ticker .tk .cnt{color:var(--dim);font-weight:600}
+.pos-ticker .tk.met .cnt{color:#43d17a}
+.pos-ticker .req-note{font-size:.72rem;color:var(--orange);font-weight:700;margin-left:4px}
+/* ===== DRAFT GRADES ===== */
+.grades-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-bottom:24px}
+.grade-card{background:var(--s1);border:1px solid var(--border);border-radius:14px;padding:18px;transition:border-color .15s}
+.grade-card.mine{border-color:var(--gold)}
+.grade-card .gc-name{font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+.grade-card .gc-grade{font-size:3rem;font-weight:900;line-height:1;margin:6px 0}
+.grade-card .gc-bars{display:flex;gap:6px;margin-top:10px}
+.grade-card .gc-bar{flex:1;text-align:center;font-size:.6rem;color:var(--dim);font-weight:700}
+.grade-card .gc-bar .bfill{height:4px;border-radius:2px;margin-bottom:3px;background:var(--border)}
+.grade-card .gc-bar .bfill .binner{height:100%;border-radius:2px;transition:width .5s}
+.grade-card .gc-top{font-size:.72rem;color:var(--dim);margin-top:8px}
+/* ===== TRADE ===== */
+.trade-offer{display:grid;grid-template-columns:1fr 40px 1fr;gap:16px;align-items:center;background:var(--s1);border:1px solid var(--border);border-radius:14px;padding:22px;margin-bottom:22px}
+.trade-player{background:var(--s2);border:1px solid var(--border);border-radius:10px;padding:14px}
+.trade-player .tp-team{font-size:.68rem;text-transform:uppercase;letter-spacing:1px;color:var(--dim);margin-bottom:6px;font-weight:700}
+.trade-player .tp-name{font-size:1rem;font-weight:800;margin-bottom:4px}
+.trade-player .tp-stats{font-size:.74rem;color:var(--dim)}
+.trade-arrow{text-align:center;font-size:1.4rem;color:var(--dim)}
+.trade-actions{display:flex;gap:10px;justify-content:center;margin-top:4px}
+/* ===== LINEUP REVIEW ===== */
+.lr-group{margin-bottom:16px}
+.lr-label{font-size:.72rem;text-transform:uppercase;letter-spacing:2px;color:var(--dim);margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.lr-label::before{content:'';display:inline-block;width:3px;height:12px;background:var(--red);border-radius:2px}
+.lrow{display:grid;grid-template-columns:46px 1fr auto auto;gap:14px;align-items:center;padding:11px 14px;border-radius:10px;background:var(--s2);border:1px solid var(--border);margin-bottom:6px;cursor:grab;user-select:none;transition:border-color .1s,transform .1s,opacity .1s}
+.lrow.drag-over{border-color:var(--gold);box-shadow:0 0 0 2px #f5c51833;transform:scale(1.01)}
+.lrow.dragging{opacity:.3;cursor:grabbing}
+.lrow.starter{border-color:#1d428a66;background:linear-gradient(90deg,#1d428a18,var(--s2))}
+.lrow .slot{font-size:.64rem;font-weight:800;text-align:center;padding:5px 2px;border-radius:6px;background:var(--s3);color:var(--dim);text-transform:uppercase;letter-spacing:.5px}
+.lrow.starter .slot{background:var(--red);color:#fff}
+.lrow .pinfo .nm{font-size:.9rem;font-weight:700}
+.lrow .pinfo .mt{font-size:.68rem;color:var(--dim);margin-top:2px}
+.lrow .mins{font-size:1rem;font-weight:800;text-align:center;min-width:50px;color:var(--text)}
+.lrow .mins small{display:block;font-size:.54rem;color:var(--dim);font-weight:600}
+.chem-badge{display:inline-block;padding:2px 8px;border-radius:12px;font-size:.66rem;font-weight:700;background:#f5c51818;color:var(--gold);border:1px solid #f5c51844;margin-left:6px}
+/* ===== BOX SCORE ===== */
+.gamecard{cursor:pointer}
+.gamecard .hint{font-size:.58rem;color:var(--dim);text-align:center;margin-top:3px}
+.boxwrap{background:var(--s1);border:1px solid var(--border);border-radius:12px;margin:-3px 0 12px;padding:14px 16px;overflow-x:auto;animation:fadeUp .3s}
+.box-team-h{font-size:.72rem;text-transform:uppercase;letter-spacing:1.5px;font-weight:800;margin:4px 0 6px}
+.box-team-h.me{color:var(--gold)}.box-team-h.op{color:#6f9bff}
+.boxtable{width:100%;border-collapse:collapse;margin-bottom:12px}
+.boxtable th{font-size:.6rem;color:var(--dim);text-transform:uppercase;text-align:right;padding:3px 8px;border-bottom:1px solid var(--border)}
+.boxtable th:first-child{text-align:left}
+.boxtable td{font-size:.77rem;padding:4px 8px;text-align:right;border-bottom:1px solid #ffffff06}
+.boxtable td:first-child{text-align:left;font-weight:600}
+.boxtable tr.starterrow td:first-child::before{content:'●';color:var(--gold);font-size:.48rem;margin-right:5px;vertical-align:middle}
+.boxtable tr.total td{font-weight:900;border-top:1px solid var(--border);border-bottom:none}
+.boxtable tr.total td:first-child{color:var(--dim);font-weight:700}
+.game-narrative{font-size:.76rem;font-style:italic;color:var(--dim);padding:6px 14px;background:var(--s3);border-radius:6px;margin-bottom:4px}
+/* ===== SIMULATION ===== */
+.sim-center{text-align:center;padding:30px 0}
+.gamecard{background:var(--s1);border:1px solid var(--border);border-radius:12px;padding:14px 18px;margin-bottom:10px;display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:center;opacity:0;animation:fadeUp .4s forwards}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.gamecard .gt{font-size:.88rem;font-weight:700}
+.gamecard .gt.me{color:var(--gold)}
+.gamecard .ha-badge{font-size:.58rem;color:var(--dim);display:block;margin-top:2px;text-transform:uppercase;letter-spacing:.8px}
+.gamecard .gscore{font-size:1.5rem;font-weight:900;text-align:center;white-space:nowrap}
+.gamecard.w{border-color:var(--win)}
+.gamecard.l{border-color:var(--lose)}
+.gamecard .res{font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:1px}
+/* ===== PLAYOFFS ===== */
+.bracket{display:flex;gap:32px;align-items:flex-start;margin-bottom:24px;flex-wrap:wrap}
+.bracket-round{flex:1;min-width:200px}
+.bracket-round-title{font-size:.7rem;text-transform:uppercase;letter-spacing:2px;color:var(--red);margin-bottom:12px;border-left:3px solid var(--red);padding-left:8px}
+.bracket-game{background:var(--s1);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:12px}
+.bracket-team{display:flex;justify-content:space-between;align-items:center;padding:7px 10px;border-radius:8px;font-size:.84rem;font-weight:700;margin-bottom:4px;background:var(--s2);border:1px solid transparent;transition:border-color .15s}
+.bracket-team.winner{border-color:var(--win);background:linear-gradient(90deg,#43d17a18,var(--s2));color:var(--win)}
+.bracket-team.loser{opacity:.45}
+.bracket-team.mine{color:var(--gold)}
+.bracket-team .score{font-size:1.1rem;font-weight:900}
+.bracket-series{font-size:.62rem;color:var(--dim);text-align:center;margin-top:4px}
+/* ===== AWARDS ===== */
+.awards-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-bottom:24px}
+.award-card{background:var(--s1);border:1px solid var(--border);border-radius:12px;padding:16px;text-align:center}
+.award-card .aw-icon{font-size:2rem;margin-bottom:6px}
+.award-card .aw-label{font-size:.64rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--dim);margin-bottom:4px;font-weight:700}
+.award-card .aw-name{font-size:.96rem;font-weight:800;margin-bottom:2px}
+.award-card .aw-stat{font-size:.72rem;color:var(--dim)}
+/* ===== STANDINGS / FINAL ===== */
+.standings{width:100%;border-collapse:collapse;margin-top:10px}
+.standings th{font-size:.68rem;text-transform:uppercase;letter-spacing:1px;color:var(--dim);text-align:left;padding:8px 10px;border-bottom:1px solid var(--border)}
+.standings td{padding:9px 10px;border-bottom:1px solid var(--border);font-size:.84rem}
+.standings tr.mine{background:linear-gradient(90deg,#f5c51812,transparent)}
+.standings tr.mine td{font-weight:800}
+.standings .rkcol{color:var(--dim);width:34px}
+.bigresult{text-align:center;padding:28px 20px}
+.bigresult .trophy{font-size:5rem;animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.bigresult .verdict{font-size:2.2rem;margin:6px 0;font-weight:900;letter-spacing:1px}
+.bigresult .verdict.champ{color:var(--gold)}
+.bigresult .verdict.win{color:var(--win)}
+.bigresult .verdict.loss{color:var(--lose)}
+.bigresult .rec{font-size:1rem;color:var(--dim);margin-bottom:8px}
+.section-h{font-size:.72rem;text-transform:uppercase;letter-spacing:2px;color:var(--red);margin:22px 0 10px;border-left:3px solid var(--red);padding-left:8px;display:block}
+</style>
+</head>
+<body>
+
+<!-- ===================== HOME / SETTINGS ===================== -->
+<div id="home">
+  <div class="ball">🏀</div>
+  <h1>ERA <span>DUEL</span></h1>
+  <p class="sub">Draft the greatest players ever. Set your rotation. Win the league.</p>
+  <div class="settings">
+    <h3>League Setup</h3>
+    <div class="set-row">
+      <label>Your team name</label>
+      <input class="team-name-input" id="teamNameInput" placeholder="e.g. Chicago Bulls, Lake Show…" maxlength="28">
+    </div>
+
+    <div class="set-row">
+      <label>Number of teams (you + AI GMs)</label>
+      <div class="opt-group" id="setTeams"></div>
+    </div>
+
+    <div class="set-row">
+      <label>Roster size (players per team)</label>
+      <div class="opt-group" id="setRoster"></div>
+    </div>
+
+    <div class="set-row">
+      <label>Draft order</label>
+      <div class="opt-group" id="setOrder">
+        <div class="opt" data-v="snake">Snake / Serpentine<small>1-2-3…3-2-1, fairest</small></div>
+        <div class="opt" data-v="linear">Linear<small>Same order every round</small></div>
+      </div>
+    </div>
+
+    <div class="set-row">
+      <label>Your draft position</label>
+      <div class="opt-group" id="setSlot"></div>
+      <div class="set-note">Where you pick in round 1.</div>
+    </div>
+
+    <div class="set-row">
+      <label>Player pool depth</label>
+      <div class="opt-group" id="setPool">
+        <div class="opt" data-v="50">Top 50<small>Legends only</small></div>
+        <div class="opt" data-v="100">Top 100<small>Stars</small></div>
+        <div class="opt" data-v="200">Top 200<small>Full pool</small></div>
+      </div>
+    </div>
+
+    <div class="set-row">
+      <label>AI GM skill</label>
+      <div class="opt-group" id="setAI">
+        <div class="opt" data-v="0.9">Casual<small>Makes mistakes</small></div>
+        <div class="opt" data-v="0.6">Balanced<small>Solid picks</small></div>
+        <div class="opt" data-v="0.2">Sharp<small>Picks best available</small></div>
+      </div>
+    </div>
+
+    <div class="set-note" id="poolWarn"></div>
+    <button class="btn btn-primary" style="width:100%;margin-top:14px" id="startBtn" onclick="beginDraft()">START DRAFT →</button>
+    <div style="text-align:center;margin-top:10px">
+      <button class="save-btn" id="loadBtn" onclick="loadGame()" style="display:none">↩ Continue saved league</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== DRAFT ===================== -->
+<div id="draft" class="hidden">
+  <div class="topbar"><span class="ball">🏀</span><span class="logo">ERA <span>DUEL</span></span><span class="spacer"></span><span class="phase">Draft</span></div>
+  <div class="wrap">
+    <div class="draft-grid">
+      <div>
+        <div class="panel">
+          <div class="draft-status">
+            <span class="pick-indicator" id="pickInd">On the clock</span>
+            <span class="round-info">Round <b id="rNum">1</b>/<b id="rTot">8</b> · Pick <b id="pNum">1</b> overall</span>
+            <span class="spacer" style="flex:1"></span>
+            <button class="btn btn-ghost btn-sm" id="autoFillBtn" onclick="autoFinishDraft()">⏩ Auto-pick rest</button>
+          </div>
+          <div class="pos-ticker" id="posTicker"></div>
+          <div class="filters">
+            <button class="fbtn active" data-pos="ALL" onclick="setPosFilter('ALL',this)">All</button>
+            <button class="fbtn" data-pos="PG" onclick="setPosFilter('PG',this)">PG</button>
+            <button class="fbtn" data-pos="SG" onclick="setPosFilter('SG',this)">SG</button>
+            <button class="fbtn" data-pos="SF" onclick="setPosFilter('SF',this)">SF</button>
+            <button class="fbtn" data-pos="PF" onclick="setPosFilter('PF',this)">PF</button>
+            <button class="fbtn" data-pos="C" onclick="setPosFilter('C',this)">C</button>
+            <input class="search" id="searchBox" placeholder="Search player…" oninput="renderPool()">
+            <select class="sortsel" id="sortSel" onchange="onSortChange(this.value)">
+              <option value="str">Sort: Overall</option>
+              <option value="off">Sort: OFF (highest)</option>
+              <option value="def">Sort: DEF (highest)</option>
+              <option value="ply">Sort: PLY (highest)</option>
+              <option value="rank">Sort: Rank</option>
+            </select>
+          </div>
+          <div class="pool" id="pool"></div>
+        </div>
+      </div>
+      <div>
+        <div class="panel">
+          <div class="panel-title">Teams</div>
+          <div class="teams-side" id="teamsSide"></div>
+          <div class="draftlog" id="draftLog"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== LINEUP REVIEW ===================== -->
+<div id="lineup" class="hidden">
+  <div class="topbar"><span class="ball">🏀</span><span class="logo">ERA <span>DUEL</span></span><span class="spacer"></span><span class="phase">Rotation</span></div>
+  <div class="wrap">
+    <h2 style="font-size:1.4rem;margin-bottom:4px">Your Rotation</h2>
+    <p style="color:var(--dim);font-size:.88rem;margin-bottom:14px">Starters play <b>34 min</b>, your sixth man <b>30</b>, and the bench splits the rest — a real 240-minute game.</p>
+    <div class="attr-legend">
+      <span><b class="lo">OFFENSE</b> — scoring output</span>
+      <span><b class="ld">DEFENSE</b> — rebounding; suppresses the opponent's offense</span>
+      <span><b class="lp">PLAYMAKING</b> — assists; amplifies your scorers</span>
+    </div>
+    <div id="chemInfo" style="margin-bottom:12px"></div>
+    <div id="lineupErr" style="display:none;background:#c8102e22;border:1px solid var(--lose);border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:.84rem;font-weight:700;color:var(--lose)"></div>
+    <div id="lineupView"></div>
+    <div style="text-align:center;margin-top:22px">
+      <button class="btn btn-gold" onclick="goSimulate()">SIMULATE SEASON →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== DRAFT GRADES ===================== -->
+<div id="grades" class="hidden">
+  <div class="topbar"><span class="ball">🏀</span><span class="logo">ERA <span>DUEL</span></span><span class="spacer"></span><span class="phase">Draft Grades</span></div>
+  <div class="wrap">
+    <h2 style="font-size:1.4rem;margin-bottom:4px">Draft Report Card</h2>
+    <p style="color:var(--dim);font-size:.88rem;margin-bottom:18px">Grades based on roster strength and balance of OFF / DEF / PLY.</p>
+    <div class="grades-grid" id="gradesGrid"></div>
+    <div style="text-align:center">
+      <button class="btn btn-blue" onclick="showTrade()">NEXT: TRADE WINDOW →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== TRADE ===================== -->
+<div id="trade" class="hidden">
+  <div class="topbar"><span class="ball">🏀</span><span class="logo">ERA <span>DUEL</span></span><span class="spacer"></span><span class="phase">Trade Window</span></div>
+  <div class="wrap">
+    <h2 style="font-size:1.4rem;margin-bottom:4px">Trade Window</h2>
+    <p style="color:var(--dim);font-size:.88rem;margin-bottom:18px">One AI team is offering a deal. Accept or walk away — your call.</p>
+    <div id="tradeContent"></div>
+    <div style="text-align:center;margin-top:18px">
+      <button class="btn btn-blue" onclick="goLineup()">SET MY ROTATION →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== REGULAR SEASON STANDINGS ===================== -->
+<div id="rsstandings" class="hidden">
+  <div class="topbar"><span class="ball">🏀</span><span class="logo">ERA <span>DUEL</span></span><span class="spacer"></span><span class="phase">Standings</span></div>
+  <div class="wrap">
+    <h2 style="font-size:1.4rem;margin-bottom:4px">Regular Season Final Standings</h2>
+    <p style="color:var(--dim);font-size:.88rem;margin-bottom:18px">Top 4 teams advance to the playoffs. Your position determines your seed.</p>
+    <table class="standings" id="rsStandTable">
+      <thead><tr>
+        <th class="rkcol">#</th>
+        <th>Team</th>
+        <th>W</th><th>L</th>
+        <th>PCT</th>
+        <th>+/-</th>
+        <th>Chem</th>
+        <th>OFF / DEF / PLY</th>
+        <th>Playoff Seed</th>
+      </tr></thead>
+      <tbody id="rsStandBody"></tbody>
+    </table>
+    <div style="text-align:center;margin-top:28px">
+      <button class="btn btn-gold" style="font-size:1.05rem;padding:16px 36px" onclick="goPlayoffs()">🏆 START PLAYOFFS</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== PLAYOFFS ===================== -->
+<div id="playoffs" class="hidden">
+  <div class="topbar"><span class="ball">🏀</span><span class="logo">ERA <span>DUEL</span></span><span class="spacer"></span><span class="phase">Playoffs</span></div>
+  <div class="wrap">
+    <h2 style="font-size:1.4rem;margin-bottom:4px">Playoff Bracket</h2>
+    <p style="color:var(--dim);font-size:.88rem;margin-bottom:18px">Top 4 teams advance. Best-of-3 semifinals, best-of-5 finals.</p>
+    <div class="bracket" id="bracketView"></div>
+    <div style="text-align:center;margin-top:10px">
+      <button class="btn btn-gold" onclick="showFinal()">SEE FINAL STANDINGS 🏆</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SIMULATION ===================== -->
+<div id="sim" class="hidden">
+  <div class="topbar"><span class="ball">🏀</span><span class="logo">ERA <span>DUEL</span></span><span class="spacer"></span><span class="phase">Round Robin</span></div>
+  <div class="wrap">
+    <h2 style="font-size:1.4rem;margin-bottom:4px">Regular Season</h2>
+    <p style="color:var(--dim);font-size:.88rem;margin-bottom:16px">Home &amp; away against every team — 🏠 home games get a small crowd boost.</p>
+    <div id="gameResults"></div>
+    <div class="sim-center hidden" id="standingsWrap">
+      <button class="btn btn-gold" onclick="goRegularSeasonStandings()">SEE STANDINGS →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== FINAL ===================== -->
+<div id="final" class="hidden">
+  <div class="topbar"><span class="ball">🏀</span><span class="logo">ERA <span>DUEL</span></span><span class="spacer"></span><span class="phase">Final</span></div>
+  <div class="wrap">
+    <div class="bigresult">
+      <div class="trophy" id="finTrophy">🏆</div>
+      <div class="verdict" id="finVerdict"></div>
+      <div class="rec" id="finRec"></div>
+    </div>
+    <span class="section-h">Season Awards</span>
+    <div class="awards-row" id="awardsRow"></div>
+    <span class="section-h">Final Standings</span>
+    <table class="standings"><thead><tr><th class="rkcol">#</th><th>Team</th><th>W</th><th>L</th><th>Chem</th><th>OFF / DEF / PLY</th><th>Top Scorer</th></tr></thead>
+      <tbody id="standBody"></tbody></table>
+    <div class="sim-center">
+      <button class="btn btn-primary" onclick="newLeague()">🔄 NEW LEAGUE</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============ PLAYER DATA (Top 200) ============ */
+const ALL_PLAYERS = [{"r": 1, "n": "Michael Jordan", "pos": "SG", "era": "1990s", "pts": 30.1, "reb": 6.2, "ast": 5.3}, {"r": 2, "n": "LeBron James", "pos": "SF", "era": "2010s", "pts": 27.1, "reb": 7.5, "ast": 7.4}, {"r": 3, "n": "Kareem Abdul-Jabbar", "pos": "C", "era": "1970s", "pts": 24.6, "reb": 11.2, "ast": 3.6}, {"r": 4, "n": "Bill Russell", "pos": "C", "era": "1960s", "pts": 15.1, "reb": 22.5, "ast": 4.3}, {"r": 5, "n": "Earvin \"Magic\" Johnson", "pos": "PG", "era": "1980s", "pts": 19.5, "reb": 7.2, "ast": 11.2}, {"r": 6, "n": "Wilt Chamberlain", "pos": "C", "era": "1960s", "pts": 30.1, "reb": 22.9, "ast": 4.4}, {"r": 7, "n": "Larry Bird", "pos": "SF", "era": "1980s", "pts": 24.3, "reb": 10.0, "ast": 6.3}, {"r": 8, "n": "Shaquille O'Neal", "pos": "C", "era": "2000s", "pts": 23.7, "reb": 10.9, "ast": 2.5}, {"r": 9, "n": "Tim Duncan", "pos": "PF", "era": "2000s", "pts": 19.0, "reb": 10.8, "ast": 3.0}, {"r": 10, "n": "Kobe Bryant", "pos": "SG", "era": "2000s", "pts": 25.0, "reb": 5.2, "ast": 4.7}, {"r": 11, "n": "Hakeem Olajuwon", "pos": "C", "era": "1990s", "pts": 21.8, "reb": 11.1, "ast": 2.5}, {"r": 12, "n": "Stephen Curry", "pos": "PG", "era": "2010s", "pts": 24.8, "reb": 4.7, "ast": 6.5}, {"r": 13, "n": "Oscar Robertson", "pos": "PG", "era": "1960s", "pts": 25.7, "reb": 7.5, "ast": 9.5}, {"r": 14, "n": "Kevin Durant", "pos": "SF", "era": "2010s", "pts": 27.3, "reb": 7.0, "ast": 4.4}, {"r": 15, "n": "Jerry West", "pos": "SG", "era": "1960s", "pts": 27.0, "reb": 5.8, "ast": 6.7}, {"r": 16, "n": "Karl Malone", "pos": "PF", "era": "1990s", "pts": 25.0, "reb": 10.1, "ast": 3.6}, {"r": 17, "n": "Kevin Garnett", "pos": "PF", "era": "2000s", "pts": 17.8, "reb": 10.0, "ast": 3.7}, {"r": 18, "n": "Moses Malone", "pos": "C", "era": "1980s", "pts": 20.3, "reb": 12.3, "ast": 1.3}, {"r": 19, "n": "Julius Erving", "pos": "SF", "era": "1980s", "pts": 24.2, "reb": 8.5, "ast": 4.2}, {"r": 20, "n": "Nikola Jokić", "pos": "C", "era": "2020s", "pts": 21.1, "reb": 10.8, "ast": 6.9}, {"r": 21, "n": "Dirk Nowitzki", "pos": "PF", "era": "2000s", "pts": 20.7, "reb": 7.5, "ast": 2.4}, {"r": 22, "n": "David Robinson", "pos": "C", "era": "1990s", "pts": 21.1, "reb": 10.6, "ast": 2.5}, {"r": 23, "n": "Giannis Antetokounmpo", "pos": "PF", "era": "2020s", "pts": 23.4, "reb": 9.8, "ast": 4.9}, {"r": 24, "n": "Charles Barkley", "pos": "PF", "era": "1990s", "pts": 22.1, "reb": 11.7, "ast": 3.9}, {"r": 25, "n": "Elgin Baylor", "pos": "SF", "era": "1960s", "pts": 27.4, "reb": 13.5, "ast": 4.3}, {"r": 26, "n": "John Stockton", "pos": "PG", "era": "1990s", "pts": 13.1, "reb": 2.7, "ast": 10.5}, {"r": 27, "n": "Isiah Thomas", "pos": "PG", "era": "1980s", "pts": 19.2, "reb": 3.6, "ast": 9.3}, {"r": 28, "n": "Dwyane Wade", "pos": "SG", "era": "2000s", "pts": 22.0, "reb": 4.7, "ast": 5.4}, {"r": 29, "n": "Rick Barry", "pos": "SF", "era": "1970s", "pts": 24.8, "reb": 6.7, "ast": 4.9}, {"r": 30, "n": "John Havlicek", "pos": "SF", "era": "1970s", "pts": 20.8, "reb": 6.3, "ast": 4.8}, {"r": 31, "n": "Scottie Pippen", "pos": "SF", "era": "1990s", "pts": 16.1, "reb": 6.4, "ast": 5.2}, {"r": 32, "n": "Chris Paul", "pos": "PG", "era": "2010s", "pts": 17.5, "reb": 4.5, "ast": 9.4}, {"r": 33, "n": "Bob Pettit", "pos": "PF", "era": "1960s", "pts": 26.4, "reb": 16.2, "ast": 3.0}, {"r": 34, "n": "James Harden", "pos": "SG", "era": "2010s", "pts": 24.0, "reb": 5.6, "ast": 7.1}, {"r": 35, "n": "Kawhi Leonard", "pos": "SF", "era": "2010s", "pts": 20.0, "reb": 6.4, "ast": 3.0}, {"r": 36, "n": "George Mikan", "pos": "C", "era": "1950s", "pts": 23.1, "reb": 13.4, "ast": 2.8}, {"r": 37, "n": "Jason Kidd", "pos": "PG", "era": "2000s", "pts": 12.6, "reb": 6.3, "ast": 8.7}, {"r": 38, "n": "Patrick Ewing", "pos": "C", "era": "1990s", "pts": 21.0, "reb": 9.8, "ast": 1.9}, {"r": 39, "n": "Steve Nash", "pos": "PG", "era": "2000s", "pts": 14.3, "reb": 3.0, "ast": 8.5}, {"r": 40, "n": "Bob Cousy", "pos": "PG", "era": "1960s", "pts": 18.4, "reb": 5.2, "ast": 7.5}, {"r": 41, "n": "Allen Iverson", "pos": "PG", "era": "2000s", "pts": 26.7, "reb": 3.7, "ast": 6.2}, {"r": 42, "n": "Elvin Hayes", "pos": "PF", "era": "1970s", "pts": 21.0, "reb": 12.5, "ast": 1.8}, {"r": 43, "n": "George Gervin", "pos": "SG", "era": "1980s", "pts": 25.1, "reb": 4.6, "ast": 2.6}, {"r": 44, "n": "Luka Dončić", "pos": "PG", "era": "2020s", "pts": 28.7, "reb": 8.7, "ast": 8.3}, {"r": 45, "n": "Joel Embiid", "pos": "C", "era": "2020s", "pts": 27.9, "reb": 11.2, "ast": 3.6}, {"r": 46, "n": "Clyde Drexler", "pos": "SG", "era": "1990s", "pts": 20.4, "reb": 6.1, "ast": 5.6}, {"r": 47, "n": "Walt Frazier", "pos": "PG", "era": "1970s", "pts": 18.9, "reb": 5.9, "ast": 6.1}, {"r": 48, "n": "Gary Payton", "pos": "PG", "era": "1990s", "pts": 16.3, "reb": 3.9, "ast": 6.7}, {"r": 49, "n": "Dominique Wilkins", "pos": "SF", "era": "1980s", "pts": 24.8, "reb": 6.7, "ast": 2.5}, {"r": 50, "n": "Russell Westbrook", "pos": "PG", "era": "2010s", "pts": 22.0, "reb": 7.1, "ast": 8.1}, {"r": 51, "n": "Anthony Davis", "pos": "PF", "era": "2010s", "pts": 24.0, "reb": 10.6, "ast": 2.5}, {"r": 52, "n": "Ray Allen", "pos": "SG", "era": "2000s", "pts": 18.9, "reb": 4.1, "ast": 3.4}, {"r": 53, "n": "Carmelo Anthony", "pos": "SF", "era": "2010s", "pts": 22.5, "reb": 6.2, "ast": 2.7}, {"r": 54, "n": "Paul Pierce", "pos": "SF", "era": "2000s", "pts": 19.7, "reb": 5.6, "ast": 3.5}, {"r": 55, "n": "Robert Parish", "pos": "C", "era": "1980s", "pts": 14.5, "reb": 9.1, "ast": 1.4}, {"r": 56, "n": "Reggie Miller", "pos": "SG", "era": "1990s", "pts": 18.2, "reb": 3.0, "ast": 3.0}, {"r": 57, "n": "Wes Unseld", "pos": "C", "era": "1970s", "pts": 10.8, "reb": 14.0, "ast": 3.9}, {"r": 58, "n": "Dave Cowens", "pos": "C", "era": "1970s", "pts": 17.6, "reb": 13.6, "ast": 3.8}, {"r": 59, "n": "Alex English", "pos": "SF", "era": "1980s", "pts": 21.5, "reb": 5.5, "ast": 2.4}, {"r": 60, "n": "Willis Reed", "pos": "C", "era": "1970s", "pts": 18.7, "reb": 12.9, "ast": 1.8}, {"r": 61, "n": "Nate Archibald", "pos": "PG", "era": "1970s", "pts": 18.8, "reb": 2.3, "ast": 7.4}, {"r": 62, "n": "Dwight Howard", "pos": "C", "era": "2010s", "pts": 15.7, "reb": 11.8, "ast": 1.3}, {"r": 63, "n": "Bill Walton", "pos": "C", "era": "1970s", "pts": 13.3, "reb": 10.5, "ast": 3.4}, {"r": 64, "n": "Bernard King", "pos": "SF", "era": "1980s", "pts": 22.5, "reb": 4.3, "ast": 3.3}, {"r": 65, "n": "Adrian Dantley", "pos": "SF", "era": "1980s", "pts": 24.3, "reb": 5.7, "ast": 3.0}, {"r": 66, "n": "Bob McAdoo", "pos": "C", "era": "1970s", "pts": 22.1, "reb": 9.4, "ast": 2.3}, {"r": 67, "n": "Hal Greer", "pos": "SG", "era": "1960s", "pts": 19.2, "reb": 5.0, "ast": 4.0}, {"r": 68, "n": "Paul Arizin", "pos": "SF", "era": "1950s", "pts": 22.8, "reb": 8.6, "ast": 2.3}, {"r": 69, "n": "Dolph Schayes", "pos": "PF", "era": "1950s", "pts": 18.5, "reb": 12.1, "ast": 2.0}, {"r": 70, "n": "Sam Jones", "pos": "SG", "era": "1960s", "pts": 17.7, "reb": 4.3, "ast": 2.5}, {"r": 71, "n": "Pete Maravich", "pos": "PG", "era": "1970s", "pts": 24.2, "reb": 4.2, "ast": 5.4}, {"r": 72, "n": "Jerry Lucas", "pos": "PF", "era": "1960s", "pts": 17.0, "reb": 15.6, "ast": 3.3}, {"r": 73, "n": "Dennis Rodman", "pos": "PF", "era": "1990s", "pts": 7.3, "reb": 13.1, "ast": 1.8}, {"r": 74, "n": "Damian Lillard", "pos": "PG", "era": "2010s", "pts": 25.1, "reb": 4.2, "ast": 6.7}, {"r": 75, "n": "Earl Monroe", "pos": "PG", "era": "1970s", "pts": 18.8, "reb": 3.0, "ast": 3.9}, {"r": 76, "n": "Lenny Wilkens", "pos": "PG", "era": "1960s", "pts": 16.5, "reb": 4.7, "ast": 6.7}, {"r": 77, "n": "Kyrie Irving", "pos": "PG", "era": "2010s", "pts": 23.6, "reb": 4.0, "ast": 5.7}, {"r": 78, "n": "Jayson Tatum", "pos": "SF", "era": "2020s", "pts": 23.2, "reb": 7.2, "ast": 3.5}, {"r": 79, "n": "Jimmy Butler", "pos": "SF", "era": "2010s", "pts": 18.3, "reb": 5.3, "ast": 4.3}, {"r": 80, "n": "Paul George", "pos": "SF", "era": "2010s", "pts": 20.8, "reb": 6.3, "ast": 3.7}, {"r": 81, "n": "Dave DeBusschere", "pos": "PF", "era": "1970s", "pts": 16.1, "reb": 11.0, "ast": 2.9}, {"r": 82, "n": "Jo Jo White", "pos": "PG", "era": "1970s", "pts": 17.2, "reb": 4.0, "ast": 4.9}, {"r": 83, "n": "Billy Cunningham", "pos": "SF", "era": "1970s", "pts": 21.2, "reb": 10.4, "ast": 4.3}, {"r": 84, "n": "Dave Bing", "pos": "PG", "era": "1970s", "pts": 20.3, "reb": 3.8, "ast": 6.0}, {"r": 85, "n": "Chris Webber", "pos": "PF", "era": "2000s", "pts": 20.7, "reb": 9.8, "ast": 4.2}, {"r": 86, "n": "Alonzo Mourning", "pos": "C", "era": "1990s", "pts": 17.1, "reb": 8.5, "ast": 1.1}, {"r": 87, "n": "Tracy McGrady", "pos": "SG", "era": "2000s", "pts": 19.6, "reb": 5.6, "ast": 4.4}, {"r": 88, "n": "Vince Carter", "pos": "SG", "era": "2000s", "pts": 16.7, "reb": 4.3, "ast": 3.1}, {"r": 89, "n": "Dikembe Mutombo", "pos": "C", "era": "1990s", "pts": 9.8, "reb": 10.3, "ast": 1.0}, {"r": 90, "n": "James Worthy", "pos": "SF", "era": "1980s", "pts": 17.6, "reb": 5.1, "ast": 3.0}, {"r": 91, "n": "Tony Parker", "pos": "PG", "era": "2000s", "pts": 15.5, "reb": 2.7, "ast": 5.6}, {"r": 92, "n": "Pau Gasol", "pos": "PF", "era": "2010s", "pts": 17.0, "reb": 9.2, "ast": 3.2}, {"r": 93, "n": "Manu Ginóbili", "pos": "SG", "era": "2000s", "pts": 13.3, "reb": 3.5, "ast": 3.8}, {"r": 94, "n": "Chris Bosh", "pos": "PF", "era": "2010s", "pts": 19.2, "reb": 8.5, "ast": 2.0}, {"r": 95, "n": "Nate Thurmond", "pos": "C", "era": "1960s", "pts": 15.0, "reb": 15.0, "ast": 2.7}, {"r": 96, "n": "Bill Sharman", "pos": "SG", "era": "1950s", "pts": 17.8, "reb": 3.9, "ast": 3.0}, {"r": 97, "n": "Artis Gilmore", "pos": "C", "era": "1970s", "pts": 18.8, "reb": 12.3, "ast": 2.3}, {"r": 98, "n": "Jack Sikma", "pos": "C", "era": "1980s", "pts": 15.6, "reb": 9.8, "ast": 3.2}, {"r": 99, "n": "Chauncey Billups", "pos": "PG", "era": "2000s", "pts": 15.2, "reb": 2.9, "ast": 5.4}, {"r": 100, "n": "Ray Williams", "pos": "PG", "era": "1980s", "pts": 15.5, "reb": 3.6, "ast": 5.8}, {"r": 101, "n": "Kevin McHale", "pos": "PF", "era": "1980s", "pts": 17.9, "reb": 7.3, "ast": 1.7}, {"r": 102, "n": "Robert Horry", "pos": "PF", "era": "2000s", "pts": 7.0, "reb": 4.8, "ast": 2.1}, {"r": 103, "n": "Klay Thompson", "pos": "SG", "era": "2010s", "pts": 19.6, "reb": 3.5, "ast": 2.3}, {"r": 104, "n": "Draymond Green", "pos": "PF", "era": "2010s", "pts": 8.7, "reb": 7.0, "ast": 5.6}, {"r": 105, "n": "Blake Griffin", "pos": "PF", "era": "2010s", "pts": 19.0, "reb": 8.0, "ast": 4.0}, {"r": 106, "n": "LaMarcus Aldridge", "pos": "PF", "era": "2010s", "pts": 19.1, "reb": 8.1, "ast": 1.9}, {"r": 107, "n": "Amar'e Stoudemire", "pos": "PF", "era": "2000s", "pts": 18.9, "reb": 7.8, "ast": 1.2}, {"r": 108, "n": "Marc Gasol", "pos": "C", "era": "2010s", "pts": 14.0, "reb": 7.4, "ast": 3.4}, {"r": 109, "n": "Kyle Lowry", "pos": "PG", "era": "2010s", "pts": 14.3, "reb": 4.3, "ast": 6.2}, {"r": 110, "n": "Al Horford", "pos": "C", "era": "2010s", "pts": 13.1, "reb": 8.0, "ast": 3.2}, {"r": 111, "n": "Grant Hill", "pos": "SF", "era": "2000s", "pts": 16.7, "reb": 6.0, "ast": 4.1}, {"r": 112, "n": "Penny Hardaway", "pos": "PG", "era": "1990s", "pts": 15.2, "reb": 4.5, "ast": 5.0}, {"r": 113, "n": "Shawn Marion", "pos": "SF", "era": "2000s", "pts": 15.2, "reb": 8.7, "ast": 1.9}, {"r": 114, "n": "Bob Lanier", "pos": "C", "era": "1970s", "pts": 20.1, "reb": 10.1, "ast": 3.1}, {"r": 115, "n": "Kevin Johnson", "pos": "PG", "era": "1990s", "pts": 17.9, "reb": 3.3, "ast": 9.1}, {"r": 116, "n": "Tim Hardaway", "pos": "PG", "era": "1990s", "pts": 17.7, "reb": 3.3, "ast": 8.2}, {"r": 117, "n": "Joe Dumars", "pos": "SG", "era": "1990s", "pts": 16.1, "reb": 2.2, "ast": 4.5}, {"r": 118, "n": "Mitch Richmond", "pos": "SG", "era": "1990s", "pts": 21.0, "reb": 3.9, "ast": 3.5}, {"r": 119, "n": "Gail Goodrich", "pos": "SG", "era": "1970s", "pts": 18.6, "reb": 3.2, "ast": 4.7}, {"r": 120, "n": "Reggie Theus", "pos": "SG", "era": "1980s", "pts": 18.5, "reb": 3.3, "ast": 6.3}, {"r": 121, "n": "Maurice Cheeks", "pos": "PG", "era": "1980s", "pts": 11.1, "reb": 2.8, "ast": 6.7}, {"r": 122, "n": "Dennis Johnson", "pos": "SG", "era": "1980s", "pts": 14.1, "reb": 3.9, "ast": 5.0}, {"r": 123, "n": "Gus Williams", "pos": "PG", "era": "1980s", "pts": 17.1, "reb": 2.7, "ast": 5.6}, {"r": 124, "n": "DeMar DeRozan", "pos": "SG", "era": "2010s", "pts": 21.2, "reb": 4.4, "ast": 4.1}, {"r": 125, "n": "Shai Gilgeous-Alexander", "pos": "PG", "era": "2020s", "pts": 23.4, "reb": 4.8, "ast": 4.9}, {"r": 126, "n": "Devin Booker", "pos": "SG", "era": "2020s", "pts": 24.4, "reb": 4.0, "ast": 5.0}, {"r": 127, "n": "Donovan Mitchell", "pos": "SG", "era": "2020s", "pts": 24.8, "reb": 4.3, "ast": 4.7}, {"r": 128, "n": "Trae Young", "pos": "PG", "era": "2020s", "pts": 25.5, "reb": 3.6, "ast": 9.5}, {"r": 129, "n": "Karl-Anthony Towns", "pos": "C", "era": "2020s", "pts": 22.9, "reb": 10.8, "ast": 3.2}, {"r": 130, "n": "Rudy Gobert", "pos": "C", "era": "2020s", "pts": 12.7, "reb": 11.8, "ast": 1.4}, {"r": 131, "n": "Ben Wallace", "pos": "C", "era": "2000s", "pts": 5.7, "reb": 9.6, "ast": 1.3}, {"r": 132, "n": "Mark Price", "pos": "PG", "era": "1990s", "pts": 15.2, "reb": 2.6, "ast": 6.7}, {"r": 133, "n": "Brad Daugherty", "pos": "C", "era": "1990s", "pts": 19.0, "reb": 9.5, "ast": 3.7}, {"r": 134, "n": "Larry Nance", "pos": "PF", "era": "1980s", "pts": 17.1, "reb": 8.0, "ast": 2.6}, {"r": 135, "n": "Tom Chambers", "pos": "PF", "era": "1980s", "pts": 18.1, "reb": 6.1, "ast": 2.1}, {"r": 136, "n": "Terry Porter", "pos": "PG", "era": "1990s", "pts": 12.2, "reb": 3.0, "ast": 5.6}, {"r": 137, "n": "Detlef Schrempf", "pos": "SF", "era": "1990s", "pts": 13.9, "reb": 6.2, "ast": 3.4}, {"r": 138, "n": "Glen Rice", "pos": "SF", "era": "1990s", "pts": 18.3, "reb": 4.4, "ast": 2.1}, {"r": 139, "n": "Eddie Jones", "pos": "SG", "era": "2000s", "pts": 14.8, "reb": 4.0, "ast": 3.2}, {"r": 140, "n": "Dale Ellis", "pos": "SG", "era": "1980s", "pts": 15.7, "reb": 3.5, "ast": 1.4}, {"r": 141, "n": "Fat Lever", "pos": "PG", "era": "1980s", "pts": 13.9, "reb": 6.0, "ast": 6.2}, {"r": 142, "n": "Walter Davis", "pos": "SG", "era": "1980s", "pts": 18.9, "reb": 3.0, "ast": 3.8}, {"r": 143, "n": "World B. Free", "pos": "SG", "era": "1980s", "pts": 20.3, "reb": 2.7, "ast": 3.7}, {"r": 144, "n": "Otis Birdsong", "pos": "SG", "era": "1980s", "pts": 18.0, "reb": 3.0, "ast": 3.2}, {"r": 145, "n": "Marques Johnson", "pos": "SF", "era": "1980s", "pts": 20.1, "reb": 7.0, "ast": 3.6}, {"r": 146, "n": "Bob Dandridge", "pos": "SF", "era": "1970s", "pts": 18.5, "reb": 6.8, "ast": 3.4}, {"r": 147, "n": "George Yardley", "pos": "SF", "era": "1950s", "pts": 17.0, "reb": 8.9, "ast": 1.7}, {"r": 148, "n": "Cliff Hagan", "pos": "SF", "era": "1960s", "pts": 18.0, "reb": 6.9, "ast": 3.0}, {"r": 149, "n": "Neil Johnston", "pos": "C", "era": "1950s", "pts": 19.4, "reb": 11.3, "ast": 2.5}, {"r": 150, "n": "Ed Macauley", "pos": "C", "era": "1950s", "pts": 17.5, "reb": 7.5, "ast": 3.2}, {"r": 151, "n": "Paul Westphal", "pos": "SG", "era": "1970s", "pts": 15.6, "reb": 1.9, "ast": 4.4}, {"r": 152, "n": "Maurice Lucas", "pos": "PF", "era": "1970s", "pts": 14.6, "reb": 8.8, "ast": 2.0}, {"r": 153, "n": "Truck Robinson", "pos": "PF", "era": "1970s", "pts": 15.5, "reb": 9.4, "ast": 1.7}, {"r": 154, "n": "Dan Issel", "pos": "C", "era": "1970s", "pts": 22.6, "reb": 9.1, "ast": 2.4}, {"r": 155, "n": "Spencer Haywood", "pos": "PF", "era": "1970s", "pts": 20.3, "reb": 10.3, "ast": 1.8}, {"r": 156, "n": "Connie Hawkins", "pos": "SF", "era": "1970s", "pts": 16.5, "reb": 8.0, "ast": 4.1}, {"r": 157, "n": "Chet Walker", "pos": "SF", "era": "1960s", "pts": 18.2, "reb": 7.1, "ast": 2.1}, {"r": 158, "n": "Bailey Howell", "pos": "PF", "era": "1960s", "pts": 18.7, "reb": 9.9, "ast": 2.0}, {"r": 159, "n": "Jack Twyman", "pos": "SF", "era": "1960s", "pts": 19.2, "reb": 6.6, "ast": 2.3}, {"r": 160, "n": "Richie Guerin", "pos": "PG", "era": "1960s", "pts": 17.3, "reb": 5.0, "ast": 5.0}, {"r": 161, "n": "Gene Shue", "pos": "PG", "era": "1960s", "pts": 14.4, "reb": 4.1, "ast": 3.7}, {"r": 162, "n": "Larry Foust", "pos": "C", "era": "1950s", "pts": 13.7, "reb": 9.8, "ast": 1.7}, {"r": 163, "n": "Vern Mikkelsen", "pos": "PF", "era": "1950s", "pts": 14.4, "reb": 9.4, "ast": 2.2}, {"r": 164, "n": "Jim Pollard", "pos": "SF", "era": "1950s", "pts": 13.2, "reb": 7.8, "ast": 3.2}, {"r": 165, "n": "Slater Martin", "pos": "PG", "era": "1950s", "pts": 9.8, "reb": 3.4, "ast": 4.2}, {"r": 166, "n": "Bobby Wanzer", "pos": "PG", "era": "1950s", "pts": 12.2, "reb": 4.5, "ast": 3.2}, {"r": 167, "n": "Arnie Risen", "pos": "C", "era": "1950s", "pts": 12.0, "reb": 9.7, "ast": 1.7}, {"r": 168, "n": "Dick McGuire", "pos": "PG", "era": "1950s", "pts": 8.0, "reb": 4.2, "ast": 5.7}, {"r": 169, "n": "Harry Gallatin", "pos": "C", "era": "1950s", "pts": 13.0, "reb": 11.0, "ast": 1.8}, {"r": 170, "n": "Andy Phillip", "pos": "PG", "era": "1950s", "pts": 9.1, "reb": 4.4, "ast": 5.4}, {"r": 171, "n": "De'Aaron Fox", "pos": "PG", "era": "2020s", "pts": 21.2, "reb": 3.8, "ast": 6.1}, {"r": 172, "n": "Bam Adebayo", "pos": "C", "era": "2020s", "pts": 15.4, "reb": 8.7, "ast": 3.5}, {"r": 173, "n": "Jaylen Brown", "pos": "SG", "era": "2020s", "pts": 18.6, "reb": 5.3, "ast": 2.4}, {"r": 174, "n": "Pascal Siakam", "pos": "PF", "era": "2020s", "pts": 17.7, "reb": 6.6, "ast": 3.6}, {"r": 175, "n": "Jrue Holiday", "pos": "PG", "era": "2010s", "pts": 16.1, "reb": 4.2, "ast": 6.4}, {"r": 176, "n": "Khris Middleton", "pos": "SF", "era": "2010s", "pts": 16.9, "reb": 4.8, "ast": 3.9}, {"r": 177, "n": "Bradley Beal", "pos": "SG", "era": "2010s", "pts": 21.9, "reb": 4.1, "ast": 4.3}, {"r": 178, "n": "John Wall", "pos": "PG", "era": "2010s", "pts": 18.7, "reb": 4.2, "ast": 8.9}, {"r": 179, "n": "Kemba Walker", "pos": "PG", "era": "2010s", "pts": 19.3, "reb": 3.8, "ast": 5.3}, {"r": 180, "n": "Derrick Rose", "pos": "PG", "era": "2010s", "pts": 17.4, "reb": 3.2, "ast": 5.2}, {"r": 181, "n": "Rajon Rondo", "pos": "PG", "era": "2010s", "pts": 9.8, "reb": 4.5, "ast": 7.9}, {"r": 182, "n": "Deron Williams", "pos": "PG", "era": "2000s", "pts": 16.3, "reb": 3.1, "ast": 8.1}, {"r": 183, "n": "Gilbert Arenas", "pos": "SG", "era": "2000s", "pts": 20.7, "reb": 3.9, "ast": 5.3}, {"r": 184, "n": "Baron Davis", "pos": "PG", "era": "2000s", "pts": 16.1, "reb": 3.8, "ast": 7.2}, {"r": 185, "n": "Stephon Marbury", "pos": "PG", "era": "2000s", "pts": 19.3, "reb": 3.0, "ast": 7.6}, {"r": 186, "n": "Jermaine O'Neal", "pos": "C", "era": "2000s", "pts": 13.2, "reb": 7.2, "ast": 1.4}, {"r": 187, "n": "Elton Brand", "pos": "PF", "era": "2000s", "pts": 15.9, "reb": 8.5, "ast": 2.1}, {"r": 188, "n": "Rasheed Wallace", "pos": "PF", "era": "2000s", "pts": 14.4, "reb": 6.7, "ast": 1.8}, {"r": 189, "n": "Antoine Walker", "pos": "PF", "era": "2000s", "pts": 17.5, "reb": 7.7, "ast": 3.5}, {"r": 190, "n": "Shareef Abdur-Rahim", "pos": "PF", "era": "2000s", "pts": 18.1, "reb": 7.5, "ast": 2.5}, {"r": 191, "n": "Allan Houston", "pos": "SG", "era": "2000s", "pts": 17.3, "reb": 2.9, "ast": 2.4}, {"r": 192, "n": "Juwan Howard", "pos": "PF", "era": "1990s", "pts": 13.4, "reb": 6.1, "ast": 2.2}, {"r": 193, "n": "Glenn Robinson", "pos": "SF", "era": "1990s", "pts": 20.7, "reb": 6.1, "ast": 2.7}, {"r": 194, "n": "Latrell Sprewell", "pos": "SG", "era": "1990s", "pts": 18.3, "reb": 4.1, "ast": 4.0}, {"r": 195, "n": "Vin Baker", "pos": "PF", "era": "1990s", "pts": 15.0, "reb": 7.4, "ast": 1.9}, {"r": 196, "n": "Rod Strickland", "pos": "PG", "era": "1990s", "pts": 13.2, "reb": 3.7, "ast": 7.3}, {"r": 197, "n": "Sam Cassell", "pos": "PG", "era": "2000s", "pts": 15.7, "reb": 3.2, "ast": 6.0}, {"r": 198, "n": "Hersey Hawkins", "pos": "SG", "era": "1990s", "pts": 14.7, "reb": 3.6, "ast": 2.9}, {"r": 199, "n": "Horace Grant", "pos": "PF", "era": "1990s", "pts": 11.2, "reb": 8.1, "ast": 2.2}, {"r": 200, "n": "Christian Laettner", "pos": "PF", "era": "1990s", "pts": 12.8, "reb": 6.7, "ast": 2.6}];
+
+/* ============ HELPERS ============ */
+const AI_NAMES = ['The Machine','Dynasty FC','Hardwood AI','The Algorithm','Neural Nets','Clutch.exe','Iron Giants','Quantum Hoops'];
+function pStr(p){return p.pts + p.reb*0.7 + p.ast*0.7;}
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function offR(p){return Math.round(clamp(45+(p.pts-5)*2.0,40,99));}
+function defR(p){return Math.round(clamp(45+(p.reb-2)*2.7,40,99));}
+function plyR(p){return Math.round(clamp(45+(p.ast-1)*5.4,40,99));}
+function attrTriple(p){
+  return `<div class="attrs">`+
+    `<span class="at off"><b>${offR(p)}</b>OFF</span>`+
+    `<span class="at def"><b>${defR(p)}</b>DEF</span>`+
+    `<span class="at ply"><b>${plyR(p)}</b>PLY</span></div>`;
+}
+
+function playerRole(p){
+  if(p.pts>=22 && p.ast>=7) return {label:'All-Around',cls:'role-aa'};
+  if(p.pts>=23) return {label:'Scorer',cls:'role-sc'};
+  if(p.ast>=7)  return {label:'Playmaker',cls:'role-pm'};
+  if(p.reb>=10) return {label:'Defender',cls:'role-df'};
+  if(p.pts>=18 && p.reb>=6) return {label:'Two-Way',cls:'role-tw'};
+  return {label:'Role Player',cls:'role-rp'};
+}
+
+function chemBonus(team){
+  const ec={};
+  team.roster.forEach(p=>ec[p.era]=(ec[p.era]||0)+1);
+  const max=Math.max(...Object.values(ec));
+  if(max>=5) return {mult:1.12,label:`${max}× Era Synergy +12%`};
+  if(max>=4) return {mult:1.08,label:`${max}× Era Synergy +8%`};
+  if(max>=3) return {mult:1.05,label:`${max}× Era Synergy +5%`};
+  return {mult:1.0,label:''};
+}
+
+function gameNarrative(g){
+  const top=g.myBox.reduce((a,b)=>b.pts>a.pts?b:a);
+  const margin=g.my-g.opp_s, abs=Math.abs(margin), win=margin>0, nm=lastName(top.p.n);
+  if(win && abs>=15) return `${nm} erupted for ${top.pts} in a dominant ${abs}-point rout.`;
+  if(win && abs>=7)  return `${nm} led the way with ${top.pts} pts in a comfortable win.`;
+  if(win)            return `${nm}'s ${top.pts}-point effort sealed a clutch ${abs}-point victory.`;
+  if(!win && abs<=4) return `${nm} battled hard with ${top.pts} pts but couldn't hold on.`;
+  if(!win && abs>=15)return `${nm} had ${top.pts} pts — not enough in a ${abs}-point blowout loss.`;
+  return `${nm} scored ${top.pts} pts in a tough ${abs}-point defeat.`;
+}
+
+function draftGrade(team,allTeams){
+  const str=team.roster.reduce((s,p)=>s+pStr(p),0);
+  const a=teamAttrs(team), avg=(a.offN+a.defN+a.plyN)/3;
+  const bal=1-(Math.abs(a.offN-avg)+Math.abs(a.defN-avg)+Math.abs(a.plyN-avg))/(3*50);
+  const strs=allTeams.map(t=>t.roster.reduce((s,p)=>s+pStr(p),0));
+  const rng=(Math.max(...strs)-Math.min(...strs))||1;
+  const sc=(str-Math.min(...strs))/rng*0.6+bal*0.4;
+  if(sc>=.88)return{grade:'A+',color:'#43d17a'};
+  if(sc>=.76)return{grade:'A', color:'#43d17a'};
+  if(sc>=.64)return{grade:'B+',color:'#6fe0a0'};
+  if(sc>=.52)return{grade:'B', color:'#6fe0a0'};
+  if(sc>=.40)return{grade:'C+',color:'#f5c518'};
+  if(sc>=.28)return{grade:'C', color:'#f5c518'};
+  if(sc>=.16)return{grade:'D', color:'#ff8a5e'};
+  return{grade:'F',color:'#ff4455'};
+}
+
+function simSeriesBestOf(a,b,games){
+  const need=Math.ceil(games/2); let wA=0,wB=0;
+  const results=[];
+  while(wA<need&&wB<need){
+    const r=simGame(a,b); r.sa>r.sb?wA++:wB++;
+    results.push(r);
+  }
+  return{winner:wA>=need?a:b,wA,wB,results};
+}
+const POSITIONS=['PG','SG','SF','PF','C'];
+function needPer(){return CFG.roster>8?2:1;}
+function posHave(team){const h={};team.roster.forEach(p=>h[p.pos]=(h[p.pos]||0)+1);return h;}
+function neededPositions(team){const h=posHave(team);return POSITIONS.filter(pos=>(h[pos]||0)<needPer());}
+function unmetCount(team){const h=posHave(team);return POSITIONS.reduce((s,pos)=>s+Math.max(0,needPer()-(h[pos]||0)),0);}
+function isForced(team){return (CFG.roster-team.roster.length) <= unmetCount(team);}
+function allowedFor(team,avail){
+  if(!isForced(team))return avail;
+  const need=neededPositions(team);
+  const f=avail.filter(p=>need.includes(p.pos));
+  return f.length?f:avail;
+}
+function lastName(n){return n.replace(/"/g,'').split(' ').slice(-1)[0];}
+function gauss(){return (Math.random()+Math.random()+Math.random()+Math.random()-2)/2;}
+function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[b[i],b[j]]=[b[j],b[i]];}return b;}
+
+/* ============ STATE ============ */
+const CFG = {teams:4, roster:8, order:'snake', slot:1, pool:100, ai:0.6};
+let G = {};
+
+/* ============ SETTINGS UI ============ */
+function buildOpts(containerId, values, key, render){
+  const c=document.getElementById(containerId);
+  c.innerHTML = values.map(v=>`<div class="opt" data-v="${v}">${render?render(v):v}</div>`).join('');
+  c.querySelectorAll('.opt').forEach(o=>o.onclick=()=>{
+    c.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));
+    o.classList.add('sel');
+    CFG[key]=isNaN(+o.dataset.v)?o.dataset.v:+o.dataset.v;
+    if(key==='teams'){rebuildSlot();}
+    validateSetup();
+  });
+}
+function selectFirstMatching(containerId,val){
+  const c=document.getElementById(containerId);
+  c.querySelectorAll('.opt').forEach(o=>{ if(o.dataset.v==String(val)) o.classList.add('sel'); });
+}
+function rebuildSlot(){
+  const vals=[]; for(let i=1;i<=CFG.teams;i++) vals.push(i);
+  buildOpts('setSlot',vals,'slot',v=>`#${v}`);
+  // keep slot valid
+  if(CFG.slot>CFG.teams) CFG.slot=1;
+  selectFirstMatching('setSlot',CFG.slot);
+}
+function validateSetup(){
+  const need=CFG.teams*CFG.roster;
+  const warn=document.getElementById('poolWarn');
+  const btn=document.getElementById('startBtn');
+  if(need>CFG.pool){
+    warn.innerHTML=`⚠ ${CFG.teams} teams × ${CFG.roster} = <b>${need}</b> players needed, but pool is only ${CFG.pool}. Increase pool or reduce teams/roster.`;
+    warn.className='set-note set-warn'; btn.disabled=true;
+  } else {
+    warn.innerHTML=`Pool: ${CFG.pool} players · ${need} will be drafted · ${CFG.order==='snake'?'Snake':'Linear'} order`;
+    warn.className='set-note'; btn.disabled=false;
+  }
+}
+function initSettings(){
+  buildOpts('setTeams',[2,4,6,8],'teams');
+  buildOpts('setRoster',[8,10,12],'roster');
+  // order & pool & ai already in HTML — wire them
+  ['setOrder','setPool','setAI'].forEach(id=>{
+    const c=document.getElementById(id);
+    c.querySelectorAll('.opt').forEach(o=>o.onclick=()=>{
+      c.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));
+      o.classList.add('sel');
+      const key=id==='setOrder'?'order':id==='setPool'?'pool':'ai';
+      CFG[key]=isNaN(+o.dataset.v)?o.dataset.v:+o.dataset.v;
+      validateSetup();
+    });
+  });
+  // defaults
+  selectFirstMatching('setTeams',4);
+  selectFirstMatching('setRoster',8);
+  document.querySelector('#setOrder .opt[data-v="snake"]').classList.add('sel');
+  document.querySelector('#setPool .opt[data-v="100"]').classList.add('sel');
+  document.querySelector('#setAI .opt[data-v="0.6"]').classList.add('sel');
+  rebuildSlot();
+  validateSetup();
+  const loadBtn=document.getElementById('loadBtn');
+  if(loadBtn) loadBtn.style.display=localStorage.getItem('era-duel-save')?'inline-block':'none';
+}
+
+/* ============ DRAFT ============ */
+function beginDraft(){
+  const myName=(document.getElementById('teamNameInput').value.trim()||'YOUR TEAM').toUpperCase();
+  const pool = ALL_PLAYERS.slice(0,CFG.pool).map(p=>({...p, taken:false}));
+  const order=[];
+  for(let round=0;round<CFG.roster;round++){
+    let seq=[]; for(let t=0;t<CFG.teams;t++) seq.push(t);
+    if(CFG.order==='snake' && round%2===1) seq.reverse();
+    order.push(...seq);
+  }
+  const myTeamIdx=CFG.slot-1;
+  const teams=[];
+  for(let i=0;i<CFG.teams;i++){
+    teams.push({idx:i, name:i===myTeamIdx?myName:AI_NAMES[(i<myTeamIdx?i:i-1)%AI_NAMES.length], isMe:i===myTeamIdx, roster:[]});
+  }
+  G={pool,order,teams,myTeamIdx,pickPtr:0,posFilter:'ALL',sortMode:'str',log:[]};
+  showScreen('draft');
+  document.getElementById('rTot').textContent=CFG.roster;
+  renderTeams(); renderPool(); advanceDraft();
+}
+
+function currentTeam(){return G.teams[G.order[G.pickPtr]];}
+function isMyPick(){return currentTeam().isMe;}
+
+function advanceDraft(){
+  if(G.pickPtr>=G.order.length){ finishDraft(); return; }
+  updateDraftStatus();
+  renderTeams();
+  renderTicker();
+  if(isMyPick()){
+    renderPool(); // wait for click
+  } else {
+    setTimeout(aiPick, 480);
+  }
+}
+
+function updateDraftStatus(){
+  const t=currentTeam();
+  const ind=document.getElementById('pickInd');
+  ind.textContent = t.isMe? '🟢 YOU are on the clock' : `⏳ ${t.name} picking…`;
+  ind.className = 'pick-indicator '+(t.isMe?'you':'ai');
+  document.getElementById('rNum').textContent=Math.floor(G.pickPtr/CFG.teams)+1;
+  document.getElementById('pNum').textContent=G.pickPtr+1;
+}
+
+function aiPick(){
+  const t=currentTeam();
+  const avail=allowedFor(t, G.pool.filter(p=>!p.taken));
+  // need-weighted value
+  const posCount=posHave(t);
+  function val(p){
+    let v=pStr(p);
+    // positional need: still favor filling required positions early
+    const have=posCount[p.pos]||0;
+    if(have<needPer()) v*=1.12;
+    if(have>=2) v*=0.82;
+    if(have>=3) v*=0.7;
+    return v;
+  }
+  const ranked=[...avail].sort((a,b)=>val(b)-val(a));
+  // AI skill: pick within a window near the top depending on CFG.ai
+  const windowSize = Math.max(1, Math.round(ranked.length * CFG.ai * 0.12));
+  const pickIdx = Math.floor(Math.random()*Math.min(windowSize, ranked.length));
+  const choice = ranked[pickIdx] || ranked[0];
+  commitPick(t, choice);
+}
+
+function commitPick(team, player){
+  player.taken=true;
+  team.roster.push(player);
+  G.log.unshift(`<div>P${G.pickPtr+1}: <span style="color:var(--text)">${team.name}</span> → ${player.n}</div>`);
+  G.pickPtr++;
+  advanceDraft();
+}
+
+function myDraft(rank){
+  if(!isMyPick())return;
+  const p=G.pool.find(x=>x.r===rank && !x.taken);
+  if(!p)return;
+  commitPick(currentTeam(), p);
+}
+
+function autoFinishDraft(){
+  // AI completes all remaining picks for everyone, respecting position requirements
+  while(G.pickPtr<G.order.length){
+    const t=currentTeam();
+    const avail=allowedFor(t, G.pool.filter(p=>!p.taken));
+    const choice=avail.sort((a,b)=>pStr(b)-pStr(a))[0];
+    commitPickSilent(t,choice);
+  }
+  finishDraft();
+}
+function commitPickSilent(team,player){player.taken=true;team.roster.push(player);G.pickPtr++;}
+
+let _posFilter='ALL';
+function setPosFilter(pos,btn){
+  _posFilter=pos;
+  document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderPool();
+}
+let _sortMode='str';
+function onSortChange(v){ _sortMode=v; renderPool(); }
+
+function renderPool(){
+  const q=(document.getElementById('searchBox').value||'').toLowerCase();
+  const me=G.teams[G.myTeamIdx];
+  const forced = isMyPick() && isForced(me);
+  const need = forced ? neededPositions(me) : null;
+  let list=G.pool.filter(p=>!p.taken);
+  if(_posFilter!=='ALL') list=list.filter(p=>p.pos===_posFilter);
+  if(q) list=list.filter(p=>p.n.toLowerCase().includes(q));
+  if(_sortMode==='off') list.sort((a,b)=>b.pts-a.pts);
+  else if(_sortMode==='def') list.sort((a,b)=>b.reb-a.reb);
+  else if(_sortMode==='ply') list.sort((a,b)=>b.ast-a.ast);
+  else if(_sortMode==='rank') list.sort((a,b)=>a.r-b.r);
+  else list.sort((a,b)=>pStr(b)-pStr(a));
+  const clickable=isMyPick();
+  document.getElementById('pool').innerHTML = list.map(p=>{
+    const locked = forced && !need.includes(p.pos);
+    return `
+    <div class="prow ${locked?'taken':''}" ${(clickable&&!locked)?`onclick="myDraft(${p.r})"`:'style="cursor:default"'}
+      ${locked?'title="Must fill a required position first"':''}>
+      <div class="rk">#${p.r}</div>
+      <div>
+        <div class="nm">${p.n} <span class="rolebadge ${playerRole(p).cls}">${playerRole(p).label}</span></div>
+        <div class="meta"><span class="posbadge ${p.pos}">${p.pos}</span>${p.era} · ${p.pts} pts / ${p.reb} reb / ${p.ast} ast</div>
+      </div>
+      ${attrTriple(p)}
+    </div>`;}).join('') || `<div style="color:var(--dim);padding:20px;text-align:center">No players match.</div>`;
+  if(!clickable){
+    document.querySelectorAll('#pool .prow:not(.taken)').forEach(r=>r.style.opacity='.7');
+  }
+}
+
+function renderTicker(){
+  const me=G.teams[G.myTeamIdx];
+  const h=posHave(me), per=needPer();
+  const forced=isMyPick()&&isForced(me);
+  const need=neededPositions(me);
+  const chips=POSITIONS.map(pos=>{
+    const have=h[pos]||0;
+    const met=have>=per;
+    const cls = met?'met':(forced&&need.includes(pos)?'need':'');
+    return `<div class="tk ${cls}"><span class="posbadge ${pos}">${pos}</span><span class="cnt">${Math.min(have,per)}/${per}${have>per?` (+${have-per})`:''}</span>${met?'✓':''}</div>`;
+  }).join('');
+  const note = forced ? `<span class="req-note">⚠ Must draft: ${need.join(', ')}</span>` : '';
+  document.getElementById('posTicker').innerHTML = chips + note +
+    `<span style="font-size:.72rem;color:var(--dim);margin-left:auto">Need ${per} of each position</span>`;
+}
+
+function renderTeams(){
+  const side=document.getElementById('teamsSide');
+  const onClock=G.pickPtr<G.order.length?G.order[G.pickPtr]:-1;
+  side.innerHTML=G.teams.map(t=>`
+    <div class="teamcard ${t.isMe?'mine':''} ${t.idx===onClock?'onclock':''}">
+      <div class="tname">${t.isMe?'⭐ ':''}${t.name}<span class="cnt">${t.roster.length}/${CFG.roster}</span></div>
+      <div class="plist">${t.roster.map(p=>`<span class="posbadge ${p.pos}">${p.pos}</span>${lastName(p.n)}`).join(' · ')||'—'}</div>
+    </div>`).join('');
+  document.getElementById('draftLog').innerHTML=G.log.slice(0,12).join('');
+}
+
+function finishDraft(){
+  G.myTeam=G.teams[G.myTeamIdx];
+  G.teams.forEach(t=>{ t.lineup=buildLineup(t.roster); t.chem=chemBonus(t); });
+  G.myLineup=[...G.myTeam.lineup.order];
+  saveGame();
+  showScreen('grades');
+  renderGrades();
+}
+
+function renderGrades(){
+  const grid=document.getElementById('gradesGrid');
+  grid.innerHTML=G.teams.map(t=>{
+    const g=draftGrade(t,G.teams);
+    const a=teamAttrs(t);
+    const off=clamp(Math.round(a.offN),1,99), def=clamp(Math.round(a.defN),1,99), ply=clamp(Math.round(a.plyN),1,99);
+    const top=[...t.roster].sort((a,b)=>pStr(b)-pStr(a))[0];
+    return `<div class="grade-card ${t.isMe?'mine':''}">
+      <div class="gc-name">${t.isMe?'⭐ ':''}${t.name}</div>
+      <div class="gc-grade" style="color:${g.color}">${g.grade}</div>
+      <div style="font-size:.7rem;color:var(--dim)">Top pick: <b style="color:var(--text)">${top.n}</b></div>
+      ${t.chem.label?`<div style="margin-top:4px"><span class="chem-badge">${t.chem.label}</span></div>`:''}
+      <div class="gc-bars">
+        <div class="gc-bar"><div class="bfill"><div class="binner" style="width:${off}%;background:#ff6b7a"></div></div>OFF ${off}</div>
+        <div class="gc-bar"><div class="bfill"><div class="binner" style="width:${def}%;background:#6f9bff"></div></div>DEF ${def}</div>
+        <div class="gc-bar"><div class="bfill"><div class="binner" style="width:${ply}%;background:#6fe0a0"></div></div>PLY ${ply}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function showTrade(){
+  showScreen('trade');
+  const me=G.myTeam;
+  // find AI team whose best player beats our weakest starter
+  const myStarters=me.lineup.starters.map(i=>me.roster[i]).sort((a,b)=>pStr(a)-pStr(b));
+  const myWeakest=myStarters[0];
+  let best=null, bestTeam=null;
+  G.teams.filter(t=>!t.isMe).forEach(t=>{
+    const candidate=[...t.roster].sort((a,b)=>pStr(b)-pStr(a))[1]; // their 2nd-best
+    if(candidate && (!best||pStr(candidate)>pStr(best))){best=candidate;bestTeam=t;}
+  });
+  if(!best||!bestTeam){
+    document.getElementById('tradeContent').innerHTML=`<div style="text-align:center;color:var(--dim);padding:30px">No trade offers this time. AI GMs are holding tight.</div>`;
+    return;
+  }
+  G._tradeOffer={give:myWeakest, receive:best, fromTeam:bestTeam};
+  document.getElementById('tradeContent').innerHTML=`
+    <div class="trade-offer">
+      <div class="trade-player">
+        <div class="tp-team">${bestTeam.name} offers</div>
+        <div class="tp-name">${best.n} <span class="posbadge ${best.pos}">${best.pos}</span></div>
+        <div class="tp-stats">${best.era} · ${best.pts} pts / ${best.reb} reb / ${best.ast} ast</div>
+        ${attrTriple(best)}
+      </div>
+      <div class="trade-arrow">⇄</div>
+      <div class="trade-player">
+        <div class="tp-team">They want from you</div>
+        <div class="tp-name">${myWeakest.n} <span class="posbadge ${myWeakest.pos}">${myWeakest.pos}</span></div>
+        <div class="tp-stats">${myWeakest.era} · ${myWeakest.pts} pts / ${myWeakest.reb} reb / ${myWeakest.ast} ast</div>
+        ${attrTriple(myWeakest)}
+      </div>
+    </div>
+    <div class="trade-actions">
+      <button class="btn btn-primary" onclick="acceptTrade()">✓ ACCEPT TRADE</button>
+      <button class="btn btn-ghost" onclick="declineTrade()">✗ Decline</button>
+    </div>
+    <div id="tradeResult" style="text-align:center;margin-top:12px;font-size:.84rem;color:var(--dim)"></div>`;
+}
+
+function acceptTrade(){
+  const {give,receive,fromTeam}=G._tradeOffer;
+  const me=G.myTeam;
+  const myIdx=me.roster.findIndex(p=>p.r===give.r);
+  const theirIdx=fromTeam.roster.findIndex(p=>p.r===receive.r);
+  if(myIdx<0||theirIdx<0) return;
+  me.roster[myIdx]=receive;
+  fromTeam.roster[theirIdx]=give;
+  me.lineup=buildLineup(me.roster); me.chem=chemBonus(me);
+  fromTeam.lineup=buildLineup(fromTeam.roster); fromTeam.chem=chemBonus(fromTeam);
+  G.myLineup=[...me.lineup.order];
+  document.getElementById('tradeResult').innerHTML=`<span style="color:var(--win)">✓ Trade accepted! ${receive.n} is now on your roster.</span>`;
+  document.querySelector('.trade-actions').innerHTML='';
+}
+
+function declineTrade(){
+  document.getElementById('tradeResult').innerHTML=`<span style="color:var(--dim)">Trade declined. No deal made.</span>`;
+  document.querySelector('.trade-actions').innerHTML='';
+}
+
+function goLineup(){
+  showScreen('lineup');
+  renderLineupReview();
+}
+
+/* ============ LINEUP (fixed rotation) ============ */
+function buildLineup(roster){
+  // starters = best player at each of the 5 positions; fill gaps with best remaining
+  const used=new Set();
+  const starters=[];
+  POSITIONS.forEach(pos=>{
+    const cands=roster.map((p,i)=>({p,i})).filter(x=>x.p.pos===pos && !used.has(x.i)).sort((a,b)=>pStr(b.p)-pStr(a.p));
+    if(cands.length){used.add(cands[0].i);starters.push(cands[0].i);} else starters.push(-1);
+  });
+  for(let s=0;s<starters.length;s++){
+    if(starters[s]===-1){
+      const c=roster.map((p,i)=>({p,i})).filter(x=>!used.has(x.i)).sort((a,b)=>pStr(b.p)-pStr(a.p))[0];
+      if(c){used.add(c.i);starters[s]=c.i;}
+    }
+  }
+  const rest=roster.map((p,i)=>i).filter(i=>!used.has(i)).sort((a,b)=>pStr(roster[b])-pStr(roster[a]));
+  const sixth = rest.length?rest[0]:-1;
+  const deep = rest.slice(1);
+  // minutes: starters 34, sixth 30, deep split the remaining 40
+  const minutes=roster.map(()=>0);
+  starters.forEach(i=>{ if(i>=0) minutes[i]=34; });
+  if(sixth>=0) minutes[sixth]=30;
+  let pool=240 - starters.filter(i=>i>=0).length*34 - (sixth>=0?30:0);
+  if(deep.length){
+    const base=Math.floor(pool/deep.length), rem=pool-base*deep.length;
+    deep.forEach((i,k)=> minutes[i]=base+(k<rem?1:0));
+  } else if(sixth>=0){ minutes[sixth]+=pool; }
+  // drift fix → exactly 240
+  let tot=minutes.reduce((a,b)=>a+b,0), d=240-tot, k=0;
+  const adj=[...starters.filter(i=>i>=0), ...(sixth>=0?[sixth]:[]), ...deep];
+  while(d!==0 && adj.length){const i=adj[k%adj.length]; if(d>0&&minutes[i]<44){minutes[i]++;d--;} else if(d<0&&minutes[i]>1){minutes[i]--;d++;} k++; if(k>5000)break;}
+  return {minutes, starters:starters.filter(i=>i>=0), sixth, deep, order:[...starters.filter(i=>i>=0), ...(sixth>=0?[sixth]:[]), ...deep]};
+}
+// Team attributes from the fixed rotation (minutes-weighted), then normalized to a comparable scale
+function teamAttrs(team){
+  let off=0,ply=0,def=0;
+  team.lineup.order.forEach(i=>{const w=team.lineup.minutes[i]/36;
+    off+=team.roster[i].pts*w; ply+=team.roster[i].ast*w; def+=team.roster[i].reb*w;});
+  return {off,ply,def,
+    offN:50+(off-120)/80*50,
+    plyN:50+(ply-28)/30*50,
+    defN:50+(def-50)/45*50};
+}
+function teamOff(team){return Math.round(clamp((team.attrs||teamAttrs(team)).offN,1,99));}
+function teamDef(team){return Math.round(clamp((team.attrs||teamAttrs(team)).defN,1,99));}
+function teamPly(team){return Math.round(clamp((team.attrs||teamAttrs(team)).plyN,1,99));}
+
+let _dragSlot=null;
+function onDragStart(e,slot){_dragSlot=slot;e.currentTarget.classList.add('dragging');e.dataTransfer.effectAllowed='move';}
+function onDragOver(e,slot){e.preventDefault();if(_dragSlot===slot)return;e.currentTarget.classList.add('drag-over');}
+function onDragLeave(e){e.currentTarget.classList.remove('drag-over');}
+function showLineupErr(msg){const el=document.getElementById('lineupErr');el.textContent=msg;el.style.display='block';clearTimeout(el._t);el._t=setTimeout(()=>el.style.display='none',3000);}
+function onDrop(e,slot){
+  e.preventDefault();e.currentTarget.classList.remove('drag-over');
+  if(_dragSlot===null||_dragSlot===slot){_dragSlot=null;return;}
+  const o=G.myLineup, team=G.myTeam;
+  const playerA=team.roster[o[_dragSlot]], playerB=team.roster[o[slot]];
+  // starter slots 0-4 are locked to POSITIONS[slot]
+  const errs=[];
+  if(slot<5 && playerA.pos!==POSITIONS[slot]) errs.push(`${playerA.n} is a ${playerA.pos} — the ${POSITIONS[slot]} starter slot requires a ${POSITIONS[slot]}.`);
+  if(_dragSlot<5 && playerB && playerB.pos!==POSITIONS[_dragSlot]) errs.push(`${playerB.n} is a ${playerB.pos} — the ${POSITIONS[_dragSlot]} starter slot requires a ${POSITIONS[_dragSlot]}.`);
+  if(errs.length){showLineupErr(errs[0]);_dragSlot=null;return;}
+  [o[_dragSlot],o[slot]]=[o[slot],o[_dragSlot]];_dragSlot=null;applyMyLineup();renderLineupReview();
+}
+function onDragEnd(){document.querySelectorAll('.lrow.dragging,.lrow.drag-over').forEach(el=>el.classList.remove('dragging','drag-over'));_dragSlot=null;}
+function lrowEditable(team,ri,slotLabel,isStarter,slot){
+  const p=team.roster[ri], m=team.lineup.minutes[ri];
+  return `<div class="lrow ${isStarter?'starter':''}" draggable="true"
+    ondragstart="onDragStart(event,${slot})" ondragover="onDragOver(event,${slot})"
+    ondragleave="onDragLeave(event)" ondrop="onDrop(event,${slot})" ondragend="onDragEnd()">
+    <div class="slot">${slotLabel}</div>
+    <div class="pinfo"><div class="nm">${p.n} <span class="posbadge ${p.pos}">${p.pos}</span> <span class="rolebadge ${playerRole(p).cls}">${playerRole(p).label}</span></div>
+      <div class="mt">${p.era} · ${p.pts} pts / ${p.reb} reb / ${p.ast} ast</div></div>
+    ${attrTriple(p)}
+    <div class="mins">${m}<small>MIN</small></div>
+  </div>`;
+}
+function applyMyLineup(){
+  const team=G.myTeam, order=G.myLineup, n=order.length;
+  const minutes=Array(team.roster.length).fill(0);
+  for(let s=0;s<Math.min(5,n);s++) minutes[order[s]]=34;
+  if(n>5) minutes[order[5]]=30;
+  const benchCount=Math.max(0,n-6);
+  const remaining=240-Math.min(5,n)*34-(n>5?30:0);
+  if(benchCount>0){
+    const base=Math.floor(remaining/benchCount), rem=remaining-base*benchCount;
+    order.slice(6).forEach((ri,k)=>{ minutes[ri]=base+(k<rem?1:0); });
+  } else if(n===6){
+    minutes[order[5]]+=remaining;
+  }
+  // drift fix
+  let tot=minutes.reduce((a,b)=>a+b,0), d=240-tot, k=0;
+  while(d!==0){const ri=order[k%n]; if(d>0&&minutes[ri]<50){minutes[ri]++;d--;} else if(d<0&&minutes[ri]>1){minutes[ri]--;d++;} k++; if(k>5000)break;}
+  team.lineup={minutes, starters:order.slice(0,Math.min(5,n)), sixth:n>5?order[5]:-1, deep:n>6?order.slice(6):[], order:[...order]};
+}
+function renderLineupReview(){
+  const team=G.myTeam;
+  if(!G.myLineup) G.myLineup=[...team.lineup.order];
+  applyMyLineup();
+  team.chem=chemBonus(team);
+  const ci=document.getElementById('chemInfo');
+  if(ci){
+    const eraCounts={};
+    team.roster.forEach(p=>eraCounts[p.era]=(eraCounts[p.era]||0)+1);
+    const topEra=Object.entries(eraCounts).sort((a,b)=>b[1]-a[1])[0];
+    ci.innerHTML=team.chem.label
+      ? `<span class="chem-badge" style="font-size:.8rem;padding:5px 14px">✨ ${team.chem.label} — ${topEra[1]} players from the ${topEra[0]}</span>`
+      : `<span style="font-size:.76rem;color:var(--dim)">No era synergy yet — draft 3+ players from the same era for a bonus.</span>`;
+  }
+  const order=G.myLineup, n=order.length;
+  const starterRows=order.slice(0,Math.min(5,n)).map((ri,slot)=>
+    lrowEditable(team,ri,team.roster[ri].pos,true,slot)).join('');
+  const sixthRow=n>5?lrowEditable(team,order[5],'6TH',false,5):'';
+  const deepRows=n>6?order.slice(6).map((ri,k)=>
+    lrowEditable(team,ri,'BN',false,6+k)).join(''):'';
+  document.getElementById('lineupView').innerHTML=`
+    <div class="lr-group"><div class="lr-label">Starting Five — 34 min each</div>${starterRows}</div>
+    ${sixthRow?`<div class="lr-group"><div class="lr-label">Sixth Man — 30 min</div>${sixthRow}</div>`:''}
+    ${deepRows?`<div class="lr-group"><div class="lr-label">Bench — drag to reorder</div>${deepRows}</div>`:''}`;
+}
+
+/* ============ SIMULATION ============ */
+function offenseVs(meA,oppA,chemMult){
+  return meA.offN*(1+0.7*(meA.plyN-50)/50)*(1-0.7*(oppA.defN-50)/50)*(chemMult||1);
+}
+function teamScore(meA,oppA,isHome,chemMult){
+  const ha=isHome?3:0;
+  return clamp(Math.round(82+ha+0.6*offenseVs(meA,oppA,chemMult)+gauss()*4),90,140);
+}
+
+function goSimulate(){
+  G.teams.forEach(t=>{ t.attrs=teamAttrs(t); t.chem=t.chem||chemBonus(t); t.W=0; t.L=0; t.pf=0; t.pa=0; });
+  showScreen('sim');
+  runGauntlet();
+}
+
+// distribute a team's total score across its rotation, weighted toward the best scorers
+function distributeBox(team,total){
+  const L=team.lineup;
+  const ws=L.order.map(i=>Math.pow(Math.max(0.2,team.roster[i].pts),1.8)*(L.minutes[i]/36)*(0.5+1.2*Math.random()));
+  const wsum=ws.reduce((a,b)=>a+b,0)||1;
+  const box=L.order.map((i,k)=>{
+    const p=team.roster[i], f=L.minutes[i]/36, r=()=>0.7+Math.random()*0.6;
+    return {p,m:L.minutes[i],pts:Math.round(total*ws[k]/wsum),
+      reb:Math.max(0,Math.round(p.reb*f*r())), ast:Math.max(0,Math.round(p.ast*f*r()))};
+  });
+  let sum=box.reduce((a,x)=>a+x.pts,0), d=total-sum, kk=0;
+  const idx=box.map((_,i)=>i).sort((a,b)=>box[b].pts-box[a].pts);
+  while(d!==0 && idx.length){const i=idx[kk%idx.length]; if(d>0){box[i].pts++;d--;} else if(box[i].pts>0){box[i].pts--;d++;} kk++; if(kk>2000)break;}
+  return box;
+}
+function simGame(a,b,aHome){
+  const aA=a.attrs||teamAttrs(a), bA=b.attrs||teamAttrs(b);
+  const aChem=(a.chem||chemBonus(a)).mult, bChem=(b.chem||chemBonus(b)).mult;
+  let sa=teamScore(aA,bA,aHome,aChem), sb=teamScore(bA,aA,!aHome,bChem);
+  if(sa===sb){ if(Math.random()<0.5) sa+=2; else sb+=2; }
+  return {sa,sb,ba:distributeBox(a,sa),bb:distributeBox(b,sb)};
+}
+
+function runGauntlet(){
+  const me=G.myTeam; me._games=[];
+  for(let i=0;i<G.teams.length;i++) for(let j=i+1;j<G.teams.length;j++){
+    const A=G.teams[i], B=G.teams[j];
+    // home game (A hosts)
+    const r1=simGame(A,B,true);
+    A.pf+=r1.sa; A.pa+=r1.sb; B.pf+=r1.sb; B.pa+=r1.sa;
+    if(r1.sa>r1.sb){A.W++;B.L++;} else {B.W++;A.L++;}
+    if(A.isMe) me._games.push({opp:B,my:r1.sa,opp_s:r1.sb,myBox:r1.ba,oppBox:r1.bb,home:true});
+    else if(B.isMe) me._games.push({opp:A,my:r1.sb,opp_s:r1.sa,myBox:r1.bb,oppBox:r1.ba,home:false});
+    // away game (B hosts)
+    const r2=simGame(A,B,false);
+    A.pf+=r2.sa; A.pa+=r2.sb; B.pf+=r2.sb; B.pa+=r2.sa;
+    if(r2.sa>r2.sb){A.W++;B.L++;} else {B.W++;A.L++;}
+    if(A.isMe) me._games.push({opp:B,my:r2.sa,opp_s:r2.sb,myBox:r2.ba,oppBox:r2.bb,home:false});
+    else if(B.isMe) me._games.push({opp:A,my:r2.sb,opp_s:r2.sa,myBox:r2.bb,oppBox:r2.ba,home:true});
+  }
+  const box=document.getElementById('gameResults');
+  box.innerHTML='';
+  me._games.forEach((g,k)=>{
+    setTimeout(()=>{
+      const win=g.my>g.opp_s;
+      const div=document.createElement('div');
+      div.className='gamecard '+(win?'w':'l');
+      div.onclick=()=>toggleBox(div,k);
+      div.innerHTML=`
+        <div><div class="gt me">${me.name}</div><div class="ha-badge">${g.home?'🏠 Home':'✈ Away'}</div></div>
+        <div><div class="gscore">${g.my} – ${g.opp_s}</div>
+          <div class="res" style="text-align:center;color:${win?'var(--win)':'var(--lose)'}">${win?'WIN':'LOSS'}</div>
+          <div class="hint">▾ box score</div></div>
+        <div style="text-align:right"><div class="gt">${g.opp.name}</div></div>`;
+      box.appendChild(div);
+      const narr=document.createElement('div');
+      narr.className='game-narrative';
+      narr.textContent=gameNarrative(g);
+      box.appendChild(narr);
+      if(k===me._games.length-1) setTimeout(()=>document.getElementById('standingsWrap').classList.remove('hidden'),400);
+    }, k*480);
+  });
+}
+
+function boxTable(boxArr,starterSet){
+  const sorted=[...boxArr].sort((a,b)=>b.pts-a.pts);
+  const tot=boxArr.reduce((s,x)=>({pts:s.pts+x.pts,reb:s.reb+x.reb,ast:s.ast+x.ast}),{pts:0,reb:0,ast:0});
+  const rows=sorted.map(x=>{
+    const isS=starterSet.has(x.p.r);
+    return `<tr class="${isS?'starterrow':''}"><td>${x.p.n} <span style="color:var(--dim)">${x.p.pos}</span></td><td>${x.m}</td><td>${x.pts}</td><td>${x.reb}</td><td>${x.ast}</td></tr>`;
+  }).join('');
+  return `<table class="boxtable">
+    <thead><tr><th>Player</th><th>MIN</th><th>PTS</th><th>REB</th><th>AST</th></tr></thead>
+    <tbody>${rows}<tr class="total"><td>Team</td><td>240</td><td>${tot.pts}</td><td>${tot.reb}</td><td>${tot.ast}</td></tr></tbody></table>`;
+}
+function toggleBox(card,k){
+  const next=card.nextElementSibling;
+  if(next && next.classList.contains('boxwrap')){ next.remove(); return; }
+  const g=G.myTeam._games[k];
+  const meStarters=new Set(G.myTeam.lineup.starters.map(i=>G.myTeam.roster[i].r));
+  const opStarters=new Set(g.opp.lineup.starters.map(i=>g.opp.roster[i].r));
+  const wrap=document.createElement('div');
+  wrap.className='boxwrap';
+  wrap.innerHTML=`
+    <div class="box-team-h me">YOUR TEAM — ${g.my}</div>${boxTable(g.myBox,meStarters)}
+    <div class="box-team-h op">${g.opp.name} — ${g.opp_s}</div>${boxTable(g.oppBox,opStarters)}`;
+  card.after(wrap);
+}
+
+function goRegularSeasonStandings(){
+  const sorted=[...G.teams].sort((a,b)=>b.W-a.W||(b.pf-b.pa)-(a.pf-a.pa));
+  const total=G.teams.length*2-2; // games each team plays (home+away vs every other)
+  document.getElementById('rsStandBody').innerHTML=sorted.map((tm,i)=>{
+    const pct=total>0?(tm.W/total).toFixed(3).replace(/^0/,''):'—';
+    const diff=(tm.pf-tm.pa>0?'+':'')+( tm.pf-tm.pa);
+    const ch=tm.chem&&tm.chem.mult>1?`<span class="chem-badge">+${Math.round((tm.chem.mult-1)*100)}%</span>`:'—';
+    const seed=i<4?`<span style="color:var(--gold);font-weight:800">#${i+1} Seed ✓</span>`:`<span style="color:var(--lose)">Eliminated</span>`;
+    const playoff=G.teams.length>=4;
+    return `<tr class="${tm.isMe?'mine':''}">
+      <td class="rkcol" style="font-size:1rem;font-weight:900">${i+1}</td>
+      <td><span style="${tm.isMe?'color:var(--gold)':''}">${tm.isMe?'⭐ ':''}${tm.name}</span></td>
+      <td style="font-weight:800;color:var(--win)">${tm.W}</td>
+      <td style="color:var(--lose)">${tm.L}</td>
+      <td style="color:var(--dim)">${pct}</td>
+      <td style="color:${tm.pf-tm.pa>=0?'var(--win)':'var(--lose)'}">${diff}</td>
+      <td>${ch}</td>
+      <td><span style="color:#ff6b7a">${teamOff(tm)}</span> / <span style="color:#6f9bff">${teamDef(tm)}</span> / <span style="color:#6fe0a0">${teamPly(tm)}</span></td>
+      <td>${playoff?seed:'—'}</td>
+    </tr>`;
+  }).join('');
+  showScreen('rsstandings');
+}
+
+function goPlayoffs(){
+  const sorted=[...G.teams].sort((a,b)=>b.W-a.W||(b.pf-b.pa)-(a.pf-a.pa));
+  G._seeds=sorted;
+  if(G.teams.length<4){ G._champion=sorted[0]; showFinal(); return; }
+  const seeds=sorted.slice(0,4);
+  // semi 1: #1 vs #4, semi 2: #2 vs #3
+  const s1=simSeriesBestOf(seeds[0],seeds[3],3);
+  const s2=simSeriesBestOf(seeds[1],seeds[2],3);
+  const fin=simSeriesBestOf(s1.winner,s2.winner,5);
+  G._playoffs={s1,s2,fin,seeds};
+  showScreen('playoffs');
+  renderBracket();
+}
+
+function renderBracket(){
+  const {s1,s2,fin,seeds}=G._playoffs;
+  function teamLine(t,wins,losses,isWinner){
+    const mine=t.isMe;
+    return `<div class="bracket-team ${isWinner?'winner':'loser'} ${mine?'mine':''}">
+      <span>${mine?'⭐ ':''}${t.name}</span>
+      <span class="score">${wins}</span>
+    </div>`;
+  }
+  document.getElementById('bracketView').innerHTML=`
+    <div class="bracket-round">
+      <div class="bracket-round-title">Semifinals</div>
+      <div class="bracket-game">
+        ${teamLine(seeds[0],s1.wA,s1.wB,s1.winner===seeds[0])}
+        ${teamLine(seeds[3],s1.wB,s1.wA,s1.winner===seeds[3])}
+        <div class="bracket-series">Best of 3 · ${s1.winner.name} wins ${Math.max(s1.wA,s1.wB)}-${Math.min(s1.wA,s1.wB)}</div>
+      </div>
+      <div class="bracket-game">
+        ${teamLine(seeds[1],s2.wA,s2.wB,s2.winner===seeds[1])}
+        ${teamLine(seeds[2],s2.wB,s2.wA,s2.winner===seeds[2])}
+        <div class="bracket-series">Best of 3 · ${s2.winner.name} wins ${Math.max(s2.wA,s2.wB)}-${Math.min(s2.wA,s2.wB)}</div>
+      </div>
+    </div>
+    <div class="bracket-round">
+      <div class="bracket-round-title">🏆 Championship</div>
+      <div class="bracket-game">
+        ${teamLine(s1.winner,fin.wA,fin.wB,fin.winner===s1.winner)}
+        ${teamLine(s2.winner,fin.wB,fin.wA,fin.winner===s2.winner)}
+        <div class="bracket-series">Best of 5 · ${fin.winner.name} wins ${Math.max(fin.wA,fin.wB)}-${Math.min(fin.wA,fin.wB)}</div>
+      </div>
+    </div>`;
+  G._champion=fin.winner;
+}
+
+function showFinal(){
+  showScreen('final');
+  const sorted=G._seeds||[...G.teams].sort((a,b)=>b.W-a.W||(b.pf-b.pa)-(a.pf-a.pa));
+  const me=G.myTeam;
+  const champ=G._champion||sorted[0];
+  const myRank=sorted.indexOf(me)+1;
+  const t=document.getElementById('finTrophy');
+  const v=document.getElementById('finVerdict');
+  const rec=document.getElementById('finRec');
+  if(champ.isMe){ t.textContent='🏆'; v.textContent='LEAGUE CHAMPION!'; v.className='verdict champ'; }
+  else if(myRank<=Math.ceil(G.teams.length/2)){ t.textContent='🥈'; v.textContent=`${ord(myRank)} Place`; v.className='verdict win'; }
+  else { t.textContent='💀'; v.textContent=`${ord(myRank)} Place`; v.className='verdict loss'; }
+  rec.textContent=`Season: ${me.W}–${me.L}  ·  OFF ${teamOff(me)} / DEF ${teamDef(me)} / PLY ${teamPly(me)}  ·  ${me.chem&&me.chem.label?me.chem.label:'No era bonus'}`;
+
+  // Awards — pull from all my games' box scores
+  const allMyBoxes=me._games?me._games.flatMap(g=>g.myBox):[];
+  const mvpMap={}, dpoyMap={};
+  allMyBoxes.forEach(x=>{
+    mvpMap[x.p.n]=(mvpMap[x.p.n]||0)+x.pts;
+    dpoyMap[x.p.n]=(dpoyMap[x.p.n]||0)+x.reb;
+  });
+  const mvpName=Object.entries(mvpMap).sort((a,b)=>b[1]-a[1])[0];
+  const dpoyName=Object.entries(dpoyMap).sort((a,b)=>b[1]-a[1])[0];
+  const gamesPlayed=me._games?me._games.length:1;
+  document.getElementById('awardsRow').innerHTML=`
+    <div class="award-card">
+      <div class="aw-icon">🏆</div>
+      <div class="aw-label">Champion</div>
+      <div class="aw-name">${champ.name}</div>
+      <div class="aw-stat">${champ.isMe?'That\'s you!':''}</div>
+    </div>
+    ${mvpName?`<div class="award-card">
+      <div class="aw-icon">⭐</div>
+      <div class="aw-label">Season MVP</div>
+      <div class="aw-name">${mvpName[0]}</div>
+      <div class="aw-stat">${(mvpName[1]/gamesPlayed).toFixed(1)} pts/game</div>
+    </div>`:''}
+    ${dpoyName?`<div class="award-card">
+      <div class="aw-icon">🛡</div>
+      <div class="aw-label">Defensive POY</div>
+      <div class="aw-name">${dpoyName[0]}</div>
+      <div class="aw-stat">${(dpoyName[1]/gamesPlayed).toFixed(1)} reb/game</div>
+    </div>`:''}
+    <div class="award-card">
+      <div class="aw-icon">📊</div>
+      <div class="aw-label">Best Record</div>
+      <div class="aw-name">${sorted[0].name}</div>
+      <div class="aw-stat">${sorted[0].W}–${sorted[0].L}</div>
+    </div>`;
+
+  document.getElementById('standBody').innerHTML=sorted.map((tm,i)=>{
+    const top=[...tm.roster].sort((a,b)=>b.pts-a.pts)[0];
+    const ch=tm.chem&&tm.chem.label?`<span class="chem-badge" style="font-size:.58rem">${tm.chem.mult>1?'+':''}${Math.round((tm.chem.mult-1)*100)}%</span>`:'—';
+    return `<tr class="${tm.isMe?'mine':''}">
+      <td class="rkcol">${tm===champ?'🏆':i+1}</td>
+      <td>${tm.isMe?'⭐ ':''}${tm.name}</td>
+      <td>${tm.W}</td><td>${tm.L}</td>
+      <td>${ch}</td>
+      <td><span style="color:#ff6b7a">${teamOff(tm)}</span> / <span style="color:#6f9bff">${teamDef(tm)}</span> / <span style="color:#6fe0a0">${teamPly(tm)}</span></td>
+      <td>${top.n} <span style="color:var(--dim)">(${top.pts})</span></td>
+    </tr>`;
+  }).join('');
+}
+function ord(n){const s=['th','st','nd','rd'],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0]);}
+
+/* ============ SAVE / LOAD ============ */
+function saveGame(){
+  try{ localStorage.setItem('era-duel-save', JSON.stringify({CFG, G, _sortMode})); } catch(e){}
+}
+function loadGame(){
+  try{
+    const d=JSON.parse(localStorage.getItem('era-duel-save'));
+    if(!d) return;
+    Object.assign(CFG, d.CFG);
+    G=d.G; _sortMode=d._sortMode||'str';
+    // restore prototype-less objects — re-link team refs
+    G.myTeam=G.teams[G.myTeamIdx];
+    G.teams.forEach(t=>{ if(!t.chem) t.chem=chemBonus(t); });
+    showScreen('lineup');
+    renderLineupReview();
+  } catch(e){ alert('Save data could not be loaded.'); }
+}
+
+/* ============ NAV ============ */
+function newLeague(){
+  G={}; _sortMode='str'; _posFilter='ALL'; _dragSlot=null;
+  const sel=document.getElementById('sortSel'); if(sel) sel.value='str';
+  const sb=document.getElementById('searchBox'); if(sb) sb.value='';
+  showScreen('home');
+  initSettings();
+}
+function showScreen(id){
+  ['home','draft','grades','trade','lineup','sim','rsstandings','playoffs','final'].forEach(s=>document.getElementById(s).classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+  window.scrollTo(0,0);
+}
+
+initSettings();
+</script>
+</body>
+</html>
