@@ -11,7 +11,7 @@
   --text:#e8f0fa;--dim:#5a7a9e;--gold:#f5c518;--orange:#ff6b35;
   --win:#43d17a;--lose:#ff4455;--red:#c8102e;--blue:#1d428a;
 }
-body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overscroll-behavior-y:contain}
 .hidden{display:none!important}
 .wrap{max-width:1100px;margin:0 auto;padding:20px}
 h1,h2,h3,h4{font-weight:800}
@@ -135,7 +135,12 @@ h1,h2,h3,h4{font-weight:800}
   .btn-primary,.btn-gold,.btn-blue{padding:12px 20px;font-size:.9rem}
   /* box score */
   .boxtable th,.boxtable td{padding:3px 5px;font-size:.7rem}
+  /* touch drag */
+  .lrow{touch-action:none}
+  .lrow.touch-selected{border-color:var(--gold);box-shadow:0 0 0 2px #f5c51866;background:var(--s3)}
+  .mobile-hint{display:block}
 }
+.mobile-hint{display:none;font-size:.74rem;color:var(--dim);text-align:center;margin-bottom:10px}
 .panel{background:var(--s1);border:1px solid var(--border);border-radius:14px;padding:18px}
 .panel-title{font-size:.72rem;text-transform:uppercase;letter-spacing:2px;color:var(--red);margin-bottom:12px;border-left:3px solid var(--red);padding-left:8px}
 .draft-status{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
@@ -412,6 +417,7 @@ h1,h2,h3,h4{font-weight:800}
     </div>
     <div id="chemInfo" style="margin-bottom:12px"></div>
     <div id="lineupErr" style="display:none;background:#c8102e22;border:1px solid var(--lose);border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:.84rem;font-weight:700;color:var(--lose)"></div>
+    <p class="mobile-hint">Tap a player to select, then tap another to swap positions.</p>
     <div id="lineupView"></div>
     <div style="text-align:center;margin-top:22px">
       <button class="btn btn-gold" onclick="goSimulate()">SIMULATE SEASON →</button>
@@ -992,9 +998,52 @@ function onDrop(e,slot){
   [o[_dragSlot],o[slot]]=[o[slot],o[_dragSlot]];_dragSlot=null;applyMyLineup();renderLineupReview();
 }
 function onDragEnd(){document.querySelectorAll('.lrow.dragging,.lrow.drag-over').forEach(el=>el.classList.remove('dragging','drag-over'));_dragSlot=null;}
+
+/* ===== TOUCH DRAG (mobile rotation) ===== */
+let _touchSlot=null, _touchTargetRow=null;
+function _onTouchStart(e){
+  _touchSlot=parseInt(this.dataset.slot);
+  this.classList.add('dragging');
+}
+function _onTouchMove(e){
+  e.preventDefault();
+  const t=e.touches[0];
+  this.style.pointerEvents='none';
+  const el=document.elementFromPoint(t.clientX,t.clientY);
+  this.style.pointerEvents='';
+  const row=el&&el.closest('#lineupView .lrow');
+  document.querySelectorAll('#lineupView .lrow.drag-over').forEach(r=>r.classList.remove('drag-over'));
+  if(row&&row!==this){row.classList.add('drag-over');_touchTargetRow=row;}
+  else _touchTargetRow=null;
+}
+function _onTouchEnd(){
+  this.classList.remove('dragging');
+  const target=_touchTargetRow;
+  document.querySelectorAll('#lineupView .lrow.drag-over').forEach(r=>r.classList.remove('drag-over'));
+  _touchTargetRow=null;
+  if(!target){_touchSlot=null;return;}
+  const from=_touchSlot, to=parseInt(target.dataset.slot);
+  _touchSlot=null;
+  if(isNaN(from)||isNaN(to)||from===to) return;
+  const o=G.myLineup, team=G.myTeam;
+  const pA=team.roster[o[from]], pB=team.roster[o[to]];
+  const errs=[];
+  if(to<5&&pA.pos!==POSITIONS[to]) errs.push(`${pA.n} is a ${pA.pos} — the ${POSITIONS[to]} starter slot requires a ${POSITIONS[to]}.`);
+  if(from<5&&pB&&pB.pos!==POSITIONS[from]) errs.push(`${pB.n} is a ${pB.pos} — the ${POSITIONS[from]} starter slot requires a ${POSITIONS[from]}.`);
+  if(errs.length){showLineupErr(errs[0]);return;}
+  [o[from],o[to]]=[o[to],o[from]]; applyMyLineup(); renderLineupReview();
+}
+function setupTouchDrag(){
+  document.querySelectorAll('#lineupView .lrow').forEach(row=>{
+    row.addEventListener('touchstart',_onTouchStart,{passive:true});
+    row.addEventListener('touchmove',_onTouchMove,{passive:false});
+    row.addEventListener('touchend',_onTouchEnd,{passive:true});
+  });
+}
+
 function lrowEditable(team,ri,slotLabel,isStarter,slot){
   const p=team.roster[ri], m=team.lineup.minutes[ri];
-  return `<div class="lrow ${isStarter?'starter':''}" draggable="true"
+  return `<div class="lrow ${isStarter?'starter':''}" data-slot="${slot}" draggable="true"
     ondragstart="onDragStart(event,${slot})" ondragover="onDragOver(event,${slot})"
     ondragleave="onDragLeave(event)" ondrop="onDrop(event,${slot})" ondragend="onDragEnd()">
     <div class="slot">${slotLabel}</div>
@@ -1046,6 +1095,7 @@ function renderLineupReview(){
     <div class="lr-group"><div class="lr-label">Starting Five — 34 min each</div>${starterRows}</div>
     ${sixthRow?`<div class="lr-group"><div class="lr-label">Sixth Man — 30 min</div>${sixthRow}</div>`:''}
     ${deepRows?`<div class="lr-group"><div class="lr-label">Bench — drag to reorder</div>${deepRows}</div>`:''}`;
+  setupTouchDrag();
 }
 
 /* ============ SIMULATION ============ */
@@ -1322,6 +1372,14 @@ function showScreen(id){
 }
 
 initSettings();
+
+/* ===== REFRESH GUARD ===== */
+window.addEventListener('beforeunload', e=>{
+  if(G.teams && G.teams.length>0){
+    e.preventDefault();
+    e.returnValue='';
+  }
+});
 </script>
 </body>
 </html>
